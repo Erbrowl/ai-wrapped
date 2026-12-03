@@ -1,0 +1,544 @@
+{
+ "name": "Alex",
+ "year": 2026,
+ "git": {
+  "commits": 742,
+  "repos": 9,
+  "active_days": 118,
+  "lines_added": 214300,
+  "lines_deleted": 61200,
+  "first": {
+   "date": "12 févr.",
+   "time": "9 h 41",
+   "repo": "Orbit"
+  },
+  "hours": [
+   41,
+   39,
+   27,
+   21,
+   9,
+   6,
+   5,
+   4,
+   4,
+   25,
+   27,
+   27,
+   27,
+   26,
+   22,
+   29,
+   26,
+   45,
+   47,
+   45,
+   56,
+   65,
+   74,
+   52
+  ],
+  "peak_hour": 22,
+  "night": 137,
+  "latest": {
+   "date": "3 juil.",
+   "time": "4 h 12",
+   "repo": "Pixelbox"
+  },
+  "weekday": "mardi",
+  "streak": {
+   "longest": 21,
+   "from": "2 nov.",
+   "to": "22 nov.",
+   "current": 9
+  },
+  "busiest": {
+   "count": 37,
+   "dates": [
+    "14 mai"
+   ]
+  },
+  "types": {
+   "test": 140,
+   "feat": 300,
+   "fix": 160,
+   "docs": 60,
+   "chore": 40,
+   "refactor": 30,
+   "ci": 6
+  },
+  "persona": {
+   "title": "Le gardien des tests",
+   "text": "140 commits de tests. Rien ne passe sans filet."
+  },
+  "projects": [
+   {
+    "name": "Orbit",
+    "commits": 310,
+    "desc": "Planificateur de trajets"
+   },
+   {
+    "name": "Pixelbox",
+    "commits": 160,
+    "desc": "Ton tri photo automatique"
+   },
+   {
+    "name": "Forge",
+    "commits": 120,
+    "desc": "Ta boîte à outils de dev"
+   },
+   {
+    "name": "oracle",
+    "commits": 70,
+    "desc": "Ton assistant perso"
+   },
+   {
+    "name": "homelab",
+    "commits": 40,
+    "desc": "Ton serveur maison"
+   },
+   {
+    "name": "dotfiles",
+    "commits": 22,
+    "desc": ""
+   },
+   {
+    "name": "blog",
+    "commits": 12,
+    "desc": ""
+   },
+   {
+    "name": "notes",
+    "commits": 6,
+    "desc": ""
+   },
+   {
+    "name": "scripts",
+    "commits": 2,
+    "desc": ""
+   }
+  ],
+  "claude": {
+   "commits": 300,
+   "months": [
+    [
+     "Août",
+     20
+    ],
+    [
+     "Sept.",
+     60
+    ],
+    [
+     "Oct.",
+     90
+    ],
+    [
+     "Nov.",
+     95
+    ],
+    [
+     "Déc.",
+     35
+    ]
+   ],
+   "models": [
+    {
+     "name": "Opus 5.5",
+     "commits": 240
+    },
+    {
+     "name": "Opus 5",
+     "commits": 40
+    },
+    {
+     "name": "Sonnet 5.5",
+     "commits": 20
+    }
+   ]
+  },
+  "grid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   6,
+   4,
+   4,
+   9,
+   1,
+   1,
+   9,
+   2,
+   4,
+   6,
+   6,
+   6,
+   4,
+   0,
+   2,
+   1,
+   4,
+   0,
+   4,
+   2,
+   2,
+   6,
+   0,
+   6,
+   1,
+   9,
+   4,
+   6,
+   1,
+   2,
+   1,
+   9,
+   1,
+   0,
+   6,
+   6,
+   2,
+   0,
+   1,
+   6,
+   1,
+   1,
+   6,
+   9,
+   9,
+   0,
+   1,
+   9,
+   2,
+   1,
+   4,
+   0,
+   4,
+   1,
+   0,
+   4,
+   0,
+   6,
+   0,
+   0,
+   4,
+   0,
+   0,
+   0,
+   0,
+   4,
+   1,
+   4,
+   6,
+   6,
+   1,
+   0,
+   2,
+   4,
+   0,
+   1,
+   2,
+   2,
+   2,
+   0,
+   9,
+   2,
+   6,
+   0,
+   9,
+   0,
+   0,
+   4,
+   0,
+   6,
+   6,
+   4,
+   6,
+   4,
+   2,
+   1,
+   9,
+   0,
+   0,
+   0,
+   0,
+   1,
+   4,
+   2,
+   2,
+   1,
+   1,
+   0,
+   6,
+   4,
+   0,
+   9,
+   0,
+   4,
+   0
+  ]
+ },
+ "t3": {
+  "start_iso": "2026-08-20",
+  "start": "20 août",
+  "end": "3 déc.",
+  "since": "20 août",
+  "threads": 212,
+  "projects": 9,
+  "prompts": 2650,
+  "runs": 2310,
+  "run_hours": 164.5,
+  "longest_run": {
+   "time": "2 h 37",
+   "date": "12 nov."
+  },
+  "tools": [
+   {
+    "name": "Commandes",
+    "calls": 21400
+   },
+   {
+    "name": "Recherches web",
+    "calls": 5200
+   },
+   {
+    "name": "Modifications de fichiers",
+    "calls": 4100
+   },
+   {
+    "name": "Outils MCP",
+    "calls": 2300
+   },
+   {
+    "name": "Sous-agents",
+    "calls": 610
+   }
+  ],
+  "tool_calls": 33610,
+  "per_prompt": 12.7,
+  "failures": 900,
+  "file_changes": 1500,
+  "files_distinct": 700,
+  "subagents": 610,
+  "pull_requests": 41,
+  "longest_thread": {
+   "items": 1900,
+   "date": "9 nov."
+  },
+  "work_streak": {
+   "time": "14 h 22",
+   "date": "9 nov."
+  },
+  "prompt_hours": [
+   156,
+   117,
+   77,
+   53,
+   26,
+   12,
+   9,
+   8,
+   6,
+   57,
+   70,
+   65,
+   61,
+   46,
+   69,
+   63,
+   75,
+   90,
+   124,
+   96,
+   101,
+   148,
+   198,
+   155
+  ],
+  "peak_prompt_hour": 22,
+  "weekday": "mardi",
+  "busiest": {
+   "date": "9 nov.",
+   "prompts": 140
+  }
+ },
+ "usage": {
+  "total_tokens": 5120440918,
+  "output_tokens": 31200000,
+  "cache_share": 0.955,
+  "start": "20 août",
+  "end": "3 déc.",
+  "days": 90,
+  "biggest": {
+   "date": "14 nov.",
+   "tokens": 323589097
+  },
+  "daily": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   32252176,
+   23480794,
+   83670505,
+   36726041,
+   26022023,
+   45697611,
+   35184722,
+   104430634,
+   33137887,
+   40092533,
+   46379350,
+   66955324,
+   29858447,
+   32682903,
+   53639821,
+   32929523,
+   31406753,
+   22298030,
+   38521090,
+   73802547,
+   66005645,
+   8928429,
+   35217721,
+   22314631,
+   30529440,
+   122528975,
+   18165296,
+   57982136,
+   21475052,
+   52220218,
+   89669908,
+   46843034,
+   18036152,
+   36226736,
+   25658372,
+   69755721,
+   17766383,
+   18722983,
+   13297199,
+   27935082,
+   29391266,
+   105934840,
+   52219507,
+   37342567,
+   23698524,
+   43901373,
+   31673078,
+   47973963,
+   323589097,
+   11885857,
+   41599344,
+   53735190,
+   29589043,
+   32737059,
+   26531843,
+   22194195,
+   59039849,
+   34301108,
+   35286288,
+   161788376,
+   108245149,
+   23277257,
+   107332176,
+   74965260,
+   16084493,
+   42341804,
+   41159512,
+   23753625,
+   21056377,
+   20642077,
+   79286203,
+   47726700,
+   47270520,
+   8771790,
+   26329024,
+   27710753,
+   14766621,
+   58621091
+  ],
+  "models": [
+   {
+    "name": "Opus 5.5",
+    "tokens": 4147557144
+   },
+   {
+    "name": "Opus 5",
+    "tokens": 460839683
+   },
+   {
+    "name": "Sonnet 5.5",
+    "tokens": 256022046
+   },
+   {
+    "name": "Fable 5.2",
+    "tokens": 153613228
+   },
+   {
+    "name": "Haiku 5.5",
+    "tokens": 102408818
+   }
+  ],
+  "model_count": 11,
+  "agents": [
+   {
+    "name": "Claude Code",
+    "sessions": 520,
+    "tokens": 4608396826
+   },
+   {
+    "name": "Codex",
+    "sessions": 90,
+    "tokens": 409635273
+   },
+   {
+    "name": "Antigravity",
+    "sessions": 25,
+    "tokens": 102408818
+   }
+  ],
+  "books": 41.6,
+  "cost_usd": 3100,
+  "sessions": 635,
+  "source": "T3 Code et ccusage",
+  "cache_savings_usd": 21000
+ },
+ "estimate": {
+  "label": "4 déc. 2025 → 3 déc. 2026",
+  "total_tokens": 8480000000,
+  "high_tokens": 12000000000,
+  "parts": [
+   {
+    "label": "Abonnement (est.)",
+    "period": "4 déc. → 19 août",
+    "tokens": 3359559082,
+    "measured": false
+   },
+   {
+    "label": "Mesuré",
+    "period": "20 août → 3 déc.",
+    "tokens": 5120440918,
+    "measured": true
+   }
+  ],
+  "value_usd": 4800,
+  "note": "Exemple de note sur la méthode d'estimation."
+ },
+ "first_chat": {
+  "date": "8 janv.",
+  "title": "Écrire un script de sauvegarde"
+ }
+}

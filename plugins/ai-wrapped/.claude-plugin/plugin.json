@@ -1,0 +1,12 @@
+{
+  "name": "ai-wrapped",
+  "description": "Ton année avec Claude et tes agents IA, façon Wrapped de fin d'année : story animée, posters à partager et vidéo pour Instagram",
+  "version": "1.0.0",
+  "author": {
+    "name": "Erbrowl"
+  },
+  "homepage": "https://github.com/Erbrowl/ai-wrapped",
+  "repository": "https://github.com/Erbrowl/ai-wrapped",
+  "license": "MIT",
+  "keywords": ["wrapped", "claude-code", "stats", "story", "instagram"]
+}

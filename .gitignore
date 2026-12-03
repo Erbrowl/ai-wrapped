@@ -1,0 +1,14 @@
+# Données et sorties générées : elles restent sur ta machine
+stats.json
+*-stats.json
+!examples/demo-stats.json
+git.json
+usage*.json
+logs*.json
+t3*.json
+estimate.json
+wrapped*.html
+wrapped-*.png
+*.mp4
+__pycache__/
+.DS_Store
