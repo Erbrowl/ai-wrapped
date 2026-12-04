@@ -59,9 +59,11 @@ Claude collecte tout en local :
 | [ccusage](https://github.com/ryoppippi/ccusage) (facultatif) | tokens, modèles, coût au prix de l'API |
 | Des tableaux de bord recopiés à la main | totaux sur une période plus longue |
 
-Pour les mois sans journaux, le skill `estimate` peut extrapoler à partir de l'abonnement que tu avais alors. La méthode, la fourchette et un indice de confiance te sont expliqués dans la conversation ; la story n'affiche qu'un total.
+Le skill `collect` commence par chercher jusqu'où remonte ton historique : `retention_scan.py` liste, par machine, les mois avec des données de tokens, avec de l'activité seulement, ou sans rien, ainsi que des indices du compte comme la date de ton premier token Claude Code et ton abonnement actuel. Pour les mois plus anciens, il t'oriente vers les sources côté compte : l'export de données de claude.ai, ton historique de facturation (l'abonnement mois par mois), l'export d'usage de la Console pour les clés d'API.
 
-Astuce : Claude Code efface ses journaux après 30 jours par défaut. Pour garder ton historique jusqu'au prochain Wrapped, ajoute `"cleanupPeriodDays": 3650` à ton `~/.claude/settings.json`.
+Pour les mois sans journaux, le skill `estimate` peut extrapoler à partir de l'abonnement que tu avais alors, prérempli à partir de ces indices et confirmé par toi mois par mois. La méthode, la fourchette et un indice de confiance te sont expliqués dans la conversation ; la story n'affiche qu'un total.
+
+**Avant de lancer Claude Code sur une autre machine** : Claude Code efface les transcriptions plus anciennes que `cleanupPeriodDays` (30 jours par défaut), et ce nettoyage peut se faire à son démarrage. Sur une machine où il n'a pas tourné depuis un moment, lance d'abord `retention_scan.py` et `claude_logs_stats.py` avec Python seul (voir `plugins/ai-wrapped/references/machine_prompt.md`), ou règle à la main `"cleanupPeriodDays": 3650` dans le `~/.claude/settings.json` de cette machine. Installe le plugin ensuite. Le même réglage garde ton historique jusqu'au prochain Wrapped.
 
 ## Confidentialité
 
@@ -78,9 +80,11 @@ Tout est dans `plugins/ai-wrapped/scripts`. Claude les enchaîne pour toi, mais 
 
 ```
 S=plugins/ai-wrapped/scripts
+python3 $S/retention_scan.py --machine portable --git-root ~/code
 python3 $S/collect_git.py --root ~/code --author "ton@email" --year 2026 --out git.json
 python3 $S/claude_logs_stats.py --out logs.json --usage-out usage-claude.json
 python3 $S/compute_stats.py --name "Alex" --year 2026 --lang fr --git git.json --usage usage-claude.json --logs logs.json --out stats.json
+python3 $S/estimate.py stats.json --retention retention-portable.json --suggest-plans plans-suggested.json
 python3 $S/estimate.py stats.json --plans plans.json --lang fr --out estimate.json
 python3 $S/compute_stats.py --name "Alex" --year 2026 --lang fr --git git.json --usage usage-claude.json --logs logs.json --estimate estimate.json --out stats.json
 python3 $S/build_wrapped.py stats.json wrapped.html

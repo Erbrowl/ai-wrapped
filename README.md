@@ -59,9 +59,11 @@ Claude collects everything locally:
 | [ccusage](https://github.com/ryoppippi/ccusage) (optional) | tokens, models, API-price cost |
 | Dashboards you copy by hand | totals over a longer period |
 
-For months without logs, the `estimate` skill can extrapolate from the subscription you had back then. The method, the range and a confidence score are explained in the chat; the story only shows one total.
+The `collect` skill starts by finding how far back your history goes: `retention_scan.py` lists, per machine, the months with token data, with activity only, or with nothing, plus account hints such as the date of your first Claude Code token and your current plan. For older months, it points you to account-side sources: the claude.ai data export, your billing history (the plan month by month), the Console usage export for API keys.
 
-Tip: Claude Code deletes its logs after 30 days by default. To keep your history until the next Wrapped, add `"cleanupPeriodDays": 3650` to your `~/.claude/settings.json`.
+For months without logs, the `estimate` skill can extrapolate from the subscription you had back then, prefilled from that evidence and confirmed by you month by month. The method, the range and a confidence score are explained in the chat; the story only shows one total.
+
+**Before launching Claude Code on another machine**: Claude Code deletes transcripts older than `cleanupPeriodDays` (30 days by default), and this cleanup may run when it starts. On a machine where it has not run for a while, first run `retention_scan.py` and `claude_logs_stats.py` with plain Python (see `plugins/ai-wrapped/references/machine_prompt.md`), or set `"cleanupPeriodDays": 3650` by hand in that machine's `~/.claude/settings.json`. Install the plugin there afterwards. The same setting keeps your history until the next Wrapped.
 
 ## Privacy
 
@@ -78,9 +80,11 @@ Everything is in `plugins/ai-wrapped/scripts`. Claude chains them for you, but y
 
 ```
 S=plugins/ai-wrapped/scripts
+python3 $S/retention_scan.py --machine laptop --git-root ~/code
 python3 $S/collect_git.py --root ~/code --author "you@email" --year 2026 --out git.json
 python3 $S/claude_logs_stats.py --out logs.json --usage-out usage-claude.json
 python3 $S/compute_stats.py --name "Alex" --year 2026 --lang en --git git.json --usage usage-claude.json --logs logs.json --out stats.json
+python3 $S/estimate.py stats.json --retention retention-laptop.json --suggest-plans plans-suggested.json
 python3 $S/estimate.py stats.json --plans plans.json --out estimate.json
 python3 $S/compute_stats.py --name "Alex" --year 2026 --lang en --git git.json --usage usage-claude.json --logs logs.json --estimate estimate.json --out stats.json
 python3 $S/build_wrapped.py stats.json wrapped.html
