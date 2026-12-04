@@ -19,6 +19,10 @@ MONTHS = {"fr": ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "ao
 DAYS = {"fr": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
         "en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]}
 LANG = "en"
+TOOLS = {"fr": [("command_execution", "Commandes"), ("dynamic_tool", "Outils MCP"), ("web_search", "Recherches web"),
+                ("file_change", "Modifications de fichiers"), ("subagent", "Sous-agents")],
+         "en": [("command_execution", "Commands"), ("dynamic_tool", "MCP tools"), ("web_search", "Web searches"),
+                ("file_change", "File edits"), ("subagent", "Subagents")]}
 PERSONA = {
     "fr": [("L'architecte qui documente", "Tu aimes poser les choses par écrit : {docs} commits de doc contre {feat} de fonctionnalités."),
            ("Le gardien des tests", "{test} commits de tests. Rien ne passe sans filet."),
@@ -323,7 +327,7 @@ def t3_stats(d):
         "threads": d.get("threads_user"), "projects": d.get("projects"), "prompts": d.get("prompts"),
         "runs": d.get("runs"), "run_hours": d.get("run_hours_total"),
         "longest_run": {"time": hm(lr["minutes"] / 60), "date": D(lr.get("date"))} if lr.get("minutes") else None,
-        "tools": [{"name": n, "calls": tc[k]} for k, n in [("command_execution", "Commandes"), ("dynamic_tool", "Outils MCP"), ("web_search", "Recherches web"), ("file_change", "Modifications de fichiers"), ("subagent", "Sous-agents")] if tc.get(k)],
+        "tools": [{"name": n, "calls": tc[k]} for k, n in TOOLS[LANG] if tc.get(k)],
         "tool_calls": calls, "per_prompt": round(calls / p_since, 1) if p_since and calls else None,
         "failures": d.get("tool_failures"), "file_changes": tc.get("file_change"), "files_distinct": d.get("files_changed_distinct"),
         "subagents": tc.get("subagent"), "pull_requests": d.get("pull_requests"),
