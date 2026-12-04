@@ -20,8 +20,8 @@ follows the Windows time zone). The examples below leave it out for brevity.
 
 ## 0. Retention first
 
-Before collecting, find how far back each machine goes. On every machine where Claude Code, T3 Code or
-Codex runs:
+Before collecting, find how far back this machine goes (other machines: section 7, the kit runs the same
+scan there):
 
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/retention_scan.py --machine laptop --git-root ~/code
@@ -31,11 +31,9 @@ It writes `retention-laptop.json` (dates and counts only) and prints the account
 first and last date, and a month-by-month timeline.
 
 **Warning, before touching another machine**: Claude Code deletes transcripts older than
-`cleanupPeriodDays` (30 days by default), and this cleanup may run when Claude Code starts. On a machine
-where Claude Code has not run for a while, run `retention_scan.py` and `claude_logs_stats.py` there with
-plain Python (copy the two scripts, or clone the repository) **before** launching Claude Code, or first set
-`"cleanupPeriodDays": 3650` by hand in that machine's `~/.claude/settings.json`. Installing the plugin
-there means launching Claude Code: do it after. See `${CLAUDE_PLUGIN_ROOT}/references/machine_prompt.md`.
+`cleanupPeriodDays` (30 days by default), and this cleanup may run when Claude Code starts. On another
+machine where Claude Code has not run for a while, do not launch it (nor install the plugin there) before
+the machine kit of section 7 has run: it needs plain Python only.
 
 Show the user, merged across machines:
 
@@ -80,7 +78,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/collect_git.py --root ~/code --author me@m
 
 ## 2. Claude Code logs and tokens
 
-On each machine where Claude Code runs:
+On this machine (other machines: section 7):
 
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/claude_logs_stats.py --out logs-MACHINE.json --usage-out usage-claude-MACHINE.json
@@ -88,10 +86,12 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/claude_logs_stats.py --out logs-MACHINE.js
 
 - `--out`: sessions, prompts, tool calls, files edited, longest stretch of activity (pass with `--logs`).
 - `--usage-out`: daily tokens in the shape of `ccusage daily --json`, all dates (pass with `--usage`).
-- When the machine's T3 usage cache already counts these logs (the script says so), still pass the `--out`
-  file with `--logs` next to `--t3`: it then only brings real tool names (Bash, Read, Web fetch...) instead of
-  T3's categories; T3 counts the prompts and sessions.
+- Claude Code in a terminal and in the VS Code extension both write to `~/.claude/projects`. A custom
+  `CLAUDE_CONFIG_DIR` or a devcontainer volume: `--dir <that folder>/projects`, one run per folder.
 - On Windows: `--dir "%USERPROFILE%\.claude\projects"`.
+- Only for T3 Code users: when the machine's T3 usage cache already counts these logs (the script says so),
+  still pass the `--out` file with `--logs` next to `--t3`: it then only brings real tool names (Bash, Read,
+  Web fetch...) instead of T3's categories; T3 counts the prompts and sessions.
 
 ## 3. Codex
 
@@ -101,9 +101,9 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/codex_logs_stats.py --out codex-logs.json 
 
 Pass `codex-logs.json` with `--logs` and `usage-codex.json` with `--usage`. It never reads `~/.codex/auth.json`.
 
-## 4. T3 Code (beta)
+## 4. T3 Code (beta, only if the user runs it)
 
-**Beta**: this collector reads T3 Code's internal SQLite schema and its usage cache (format v17 of T3 0.1.x).
+Skip this section when there is no `~/.t3` folder. **Beta**: this collector reads T3 Code's internal SQLite schema and its usage cache (format v17 of T3 0.1.x).
 Both can change with any T3 release. Say so to the user.
 
 ```bash
@@ -145,10 +145,56 @@ a ccusage export, do not pass `usage-codex.json` for the same machine either.
 
 ## 7. Other machines
 
-For a work laptop, WSL, the VS Code extension or devcontainers, see
-`${CLAUDE_PLUGIN_ROOT}/references/machine_prompt.md`: scan with plain Python first (retention warning
-above), install the plugin after, or give the prompt to an agent on that machine. Copy the resulting files
-into the work directory.
+When the user names other machines (a Windows PC, a Mac, a work laptop, WSL, a server), collect each one
+with the **machine kit**: one line to paste into a terminal there. Nothing to download or install there
+(no clone, no plugin, no pip), no Claude Code to launch (its startup cleanup can delete old transcripts):
+only Python 3.
+
+1. For each machine, ask its OS (Windows, macOS, Linux, or WSL on a Windows PC), a short generic label
+   (`pc`, `mac`, `work`, `wsl`), and whether to count commits there (then: where the repositories are, and
+   the git identity). For WSL, ask whether Claude Code also runs on the Windows side and the Windows user
+   folder: `--claude-dir /mnt/c/Users/NAME/.claude` reads it from WSL; then do not also run the kit in
+   PowerShell on that PC, it would read the same folder twice.
+2. Build each command here:
+
+   ```bash
+   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/machine_kit.py --os windows --machine pc --year 2026 --tz Europe/Paris
+   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/machine_kit.py --os unix --machine mac --year 2026 --tz Europe/Paris \
+     --git-root ~/code --author me@mail.com --out-dir <work dir>/kit
+   ```
+
+   It prints the line on stdout (about 21,000 characters: the collectors, compressed) and notes on stderr.
+   `--os unix` covers Linux, macOS and WSL. `--claude-dir` (repeatable) adds a Claude Code folder (WSL view
+   of the Windows home, devcontainer volume; `CLAUDE_CONFIG_DIR` is read by itself). `--git-root` and
+   `--author` work as in `collect_git.py`. T3 Code is collected only where `~/.t3` exists (`--no-t3` skips
+   it). Never pass `--force` for a Wrapped.
+3. Show one block per machine, with:
+   - where to paste it, exactly: "PowerShell on the PC" (Start menu, type PowerShell; not cmd), "Terminal on
+     the Mac", "the WSL shell", "a terminal on the work laptop";
+   - the line in a code block of its own, to copy whole;
+   - what it does: reads only; Claude Code, Codex and T3 Code data if present, git if asked; writes counts
+     and dates into `ai-wrapped-<label>.zip` in the current folder (the git file also holds repository names
+     and commit subjects, as here); takes from a few seconds to a few minutes;
+   - what to send back: that zip, copied to this machine (scp, a shared or synced folder, a USB key) or
+     attached in this conversation if the client takes files, with its path;
+   - not to launch Claude Code on that machine before running the line.
+
+   On Windows the runner keeps the Windows time zone (Python cannot switch it): ask the user to check it.
+   It runs `py`, else `python`; with neither, Python comes from python.org (the `python` Store alias only
+   opens the Store). If pasting a long line fails, `--out-dir` also wrote `ai-wrapped-collect.py`: copy it
+   there and run the command machine_kit printed.
+4. Import each zip received:
+
+   ```bash
+   python3 -I ${CLAUDE_PLUGIN_ROOT}/scripts/import_machine.py ~/Downloads/ai-wrapped-pc.zip --work <work dir>
+   ```
+
+   It rejects a zip that does not look like the kit's, unpacks the others into `<work dir>/machine-<label>/`,
+   lists the steps of each machine (tell the user which failed), warns about double counting, and prints
+   the `--usage`, `--logs`, `--git`, `--t3` flags for `compute_stats.py` and the `--retention` flags for
+   `estimate.py`, to add to this machine's own files.
+
+When Python is missing there or the kit fails, see `${CLAUDE_PLUGIN_ROOT}/references/machine_prompt.md`.
 
 ## 8. Manual dashboards
 
@@ -171,14 +217,18 @@ Copy the figures as displayed. Invent none: an unknown key stays absent.
 
 ## Double counting
 
-`compute_stats.py` **sums** every usage source (`--usage` files and the usage inside `--t3`).
+`compute_stats.py` **sums** every usage source (`--usage` files and the usage inside `--t3`). Each log
+folder must be counted once:
 
-- `claude_logs_stats.py` and `codex_logs_stats.py` detect a T3 usage cache that already counts their
-  directory and skip usage from its coverage date on. Do not use `--force` when you also pass that
-  machine's `--t3`: it would count the same days twice. `--force` is for comparing sources only.
-- `--logs` next to `--t3` only replaces T3's tool categories: prompts and sessions are never added twice.
 - Never pass a ccusage export and a `--usage-out` file for the same logs.
-- Never pass a ccusage export for logs a T3 usage cache counts (its `sources` key lists them).
+- One `.claude` folder, one pair of files: a folder read from two places (WSL through `/mnt/c` and Windows
+  itself, a synced or copied folder) counts twice. `import_machine.py` warns when two zips share most of
+  their session files.
+- The same repository cloned on several machines is fine: `--git` repeats and counts each commit once.
+- T3 Code users only: `claude_logs_stats.py` and `codex_logs_stats.py` detect a T3 usage cache that
+  already counts their directory and skip usage from its coverage date on. Do not use `--force` when you
+  also pass that machine's `--t3`: it would count the same days twice. `--logs` next to `--t3` only replaces
+  T3's tool categories. Never pass a ccusage export for logs a T3 usage cache counts (its `sources` key).
 
 ## Caveats to tell the user
 

@@ -15,7 +15,7 @@ Talk to the user in their language and pass `--lang en|fr` to match (`fr` when t
 
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/compute_stats.py --name "Alex" --lang en \
-  --usage usage-claude-laptop.json --t3 t3-stats.json --out stats.json
+  --usage usage-claude-laptop.json --usage usage-codex.json --out stats.json
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/estimate.py stats.json --lang en --out estimate.json
 ```
 
@@ -88,7 +88,7 @@ Give the user, in the conversation:
 - when extrapolated: the low and high range, the confidence score, its label and its reasons (from
   `confidence.reasons`). A measured total has no confidence score: present none;
 - the month-by-month plan table you used;
-- that measured months count agent tokens only (logs, T3, ccusage), while extrapolated months stand for the
+- that measured months count agent tokens only (Claude Code and Codex logs, ccusage, T3 Code if used), while extrapolated months stand for the
   whole plan quota, claude.ai included: the yearly total is "Claude usage", not "Claude Code usage".
 
 Say clearly that **none of this appears in the deliverables**: the story, the posters and the video show a

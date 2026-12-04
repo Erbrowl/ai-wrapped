@@ -1,44 +1,34 @@
 # Collecting on another machine (work laptop, Windows, WSL, devcontainers)
 
-## 1. First, scan with plain Python, before launching Claude Code there
-
 Claude Code deletes transcripts older than `cleanupPeriodDays` (30 days by default), and this cleanup may
 run when Claude Code starts. On a machine where it has not run for a while, launching it (to install the
-plugin or to ask an agent) can erase the history you came for. So first, in a terminal, without Claude Code:
+plugin or to ask an agent) can erase the history you came for. Collect first, without Claude Code.
+
+## 1. The machine kit (first choice)
+
+On the main machine, `machine_kit.py` prints one line per machine, to paste into PowerShell (Windows) or a
+terminal (Linux, macOS, WSL) there. It needs Python 3 only: nothing to clone or install, no Claude Code.
+It reads Claude Code, Codex and, where present, T3 Code data (git with `--git-root`) and writes
+`ai-wrapped-<label>.zip`, counts and dates only. The user brings the zip back (copy, shared folder, USB
+key, or an attachment in the conversation) and `import_machine.py` unpacks it into the work directory.
+The full procedure, and what to tell the user for each machine, is section 7 of the `ai-wrapped:collect`
+skill.
 
 ```
-git clone --depth 1 https://github.com/Erbrowl/ai-wrapped
-cd ai-wrapped/plugins/ai-wrapped/scripts
-TZ=Europe/Paris python3 retention_scan.py --machine work --git-root ~/code
-TZ=Europe/Paris python3 claude_logs_stats.py --out logs-work.json --usage-out usage-claude-work.json
+python3 machine_kit.py --os windows --machine pc --year 2026 --tz Europe/Paris
+python3 machine_kit.py --os unix --machine wsl --year 2026 --tz Europe/Paris --claude-dir /mnt/c/Users/NAME/.claude
+python3 -I import_machine.py ai-wrapped-pc.zip --work ~/ai-wrapped-2026
 ```
-
-Use the user's time zone; on native Windows, run `py` instead of `python3` and leave `TZ` out (Python
-follows the Windows time zone). From WSL, add the Windows side with `--extra-dir /mnt/c/Users/NAME/.claude`
-(and `--dir` for `claude_logs_stats.py`). Copy the JSON files into the work directory: they hold counts and
-dates only.
 
 To keep the history from now on, set `"cleanupPeriodDays": 3650` by hand in that machine's
-`~/.claude/settings.json` before launching Claude Code.
-
-## 2. Then: install the plugin there
-
-In Claude Code on that machine:
-
-```
-/plugin marketplace add Erbrowl/ai-wrapped
-/plugin install ai-wrapped@ai-wrapped
-```
-
-Then run the other collectors described in the `ai-wrapped:collect` skill on that machine
-(`codex_logs_stats.py`, `t3_stats.py`), with a machine label in the output names, and copy the JSON files
-into the work directory.
+`~/.claude/settings.json` before launching Claude Code there.
 
 ## Fallback: give this prompt to an agent on that machine
 
-When the plugin cannot be installed there (company policy, no Claude Code, only the VS Code extension),
-paste this prompt into a Claude session on that machine, after step 1. It looks for every local agent trace (T3, Claude
-Code in a terminal or in VS Code, on Windows, WSL or devcontainers) and writes files for `compute_stats.py`.
+When the kit cannot run there (no Python, a policy that blocks pasted commands, an unusual layout), paste
+this prompt into a Claude session on that machine, once its history is safe (`cleanupPeriodDays` set by
+hand first). It looks for every local agent trace (Claude Code in a terminal or in VS Code, on Windows,
+WSL or devcontainers, and T3 Code if installed) and writes files for `compute_stats.py`.
 
 ```
 I am preparing a "Wrapped" of my year with my AI agents. Take an inventory of every agent trace on this machine and output aggregated statistics. Counts and dates only: no prompt, message, title, file path, project name or client name in the results. Read-only everywhere, change nothing.
@@ -46,7 +36,7 @@ I am preparing a "Wrapped" of my year with my AI agents. Take an inventory of ev
 1. Inventory (show it to me before computing):
    - On Windows and in each WSL distribution (wsl -l -v; inside WSL, the Windows home is under /mnt/c/Users/...): .claude folders (projects/*.jsonl = Claude Code sessions, including those of the VS Code extension), .t3 folders (userdata/statev2.sqlite database and usage-scan-cache-v*.json), the CLAUDE_CONFIG_DIR variable.
    - Docker volumes and persistent devcontainer folders that contain a .claude (docker volume ls, docker volume inspect; folders mounted on /root/.claude or /home/*/.claude).
-   - For each location: number of files, date range, and whether the T3 usage cache already covers it (its "sources" key). A log must never be counted twice.
+   - For each location: number of files, date range, and, only if T3 Code is installed, whether its usage cache already covers it (its "sources" key). A log must never be counted twice: the same folder seen from Windows and from WSL is one location.
    - Which account each location goes through: personal Claude subscription, or company gateway or API key (ANTHROPIC_BASE_URL, ANTHROPIC_API_KEY, "env" settings in settings.json, apiKeyHelper). Give only the category, never the key or the URL.
 
 2. For T3 (if present): ~/t3-stats-<machine>.json, following exactly the rules and the shape of this schema:
@@ -68,7 +58,7 @@ I am preparing a "Wrapped" of my year with my AI agents. Take an inventory of ev
    }
    Rules: database opened read-only without a copy; local time; only the prompts I typed count (not subagents nor notifications); v2 tables only if old threads were imported into them; activity_since = date from which runs and tool calls are complete.
 
-3. For each Claude Code log location NOT covered by T3:
+3. For each Claude Code log location (all of them without T3 Code; with it, those its usage cache does not cover):
    - logs-<machine>-<place>.json with: sessions, prompts (messages I typed, excluding tool_result, isMeta and isSidechain), replies, start, end, active_days, tools (calls per tool name), tool_calls, files_edited (distinct files touched by Edit, Write, MultiEdit and NotebookEdit), models (messages per model, without "<synthetic>"), longest_session_h and longest_session_date (longest stretch of continuous activity across sessions, pauses under 30 min), prompt_hours (24 integers), busiest_prompt_day [date, count].
    - usage-<machine>-<place>.json: the output of `npx -y ccusage@latest daily --json` with CLAUDE_CONFIG_DIR pointed at that folder. If npx is not available, or a policy of this machine forbids it, say so and skip.
    - <place> is a generic label (windows, wsl, devcontainer-1...), not a project name.

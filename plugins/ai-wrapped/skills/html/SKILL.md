@@ -19,17 +19,18 @@ the "dev space", a countdown, holographic trading cards, light speed, final reca
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/compute_stats.py --name "Alex" --year 2026 --lang en \
   --git git.json \
   --usage usage-claude-laptop.json --usage usage-codex.json --usage-manual usage-manual.json \
-  --logs logs-laptop.json --logs codex-logs.json --t3 t3-stats.json \
+  --logs logs-laptop.json --logs codex-logs.json \
   --chat chat-stats.json --first-chat "2026-01-13|Write a backup script" \
   --estimate estimate.json \
   --group "Orbit=orbit-app,orbit-infra" --desc "Orbit=Trip planner" \
   --exclude client-confidential-repo --out stats.json
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/build_wrapped.py stats.json wrapped.html
+mkdir -p out && python3 ${CLAUDE_PLUGIN_ROOT}/scripts/build_wrapped.py stats.json out/wrapped.html
 ```
 
-- Only `--name` is required; pass what `ai-wrapped:collect` produced. `--usage`, `--logs` and `--t3` repeat.
-- With `--t3`, `--logs` only supplies the real tool names (Bash, Read, Web fetch...): T3 counts the prompts
-  and sessions.
+- Only `--name` is required; pass what `ai-wrapped:collect` produced, other machines included (the flags
+  `import_machine.py` printed). `--git`, `--usage` and `--logs` repeat, one per machine.
+- T3 Code users only: `--t3 t3-stats.json` (repeatable). With `--t3`, `--logs` only supplies the real tool
+  names (Bash, Read, Web fetch...): T3 counts the prompts and sessions.
 - `--group` merges repositories under one project name (a single member renames), `--desc` adds a
   one-line description, `--exclude` drops a repository.
 - `--estimate`: its `total_tokens` becomes the only token total of the page. Without it, the measured total.
@@ -41,8 +42,23 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/build_wrapped.py stats.json wrapped.html
 
 ## Deliver
 
-- If the Artifact tool is available, publish `wrapped.html` as an artifact (title "Claude Wrapped 2026").
-  Otherwise give the HTML file.
+Every deliverable goes under `<work dir>/out/`: `wrapped.html`, `posters/*.png` (`ai-wrapped:stories`),
+`wrapped-story.mp4` (`ai-wrapped:video`). Always give their absolute paths. Then, by where you run:
+
+- **Before anything leaves the work directory**: the page shows the display name and the project names
+  (and the first conversation title if one was approved). Have the user check them first.
+- **Claude Code on the user's own computer** (the usual case): offer to open the page or the folder:
+  `open PATH` on macOS, `xdg-open PATH` on Linux, `start "" "PATH"` on Windows. Open nothing without a yes.
+- **Claude Code on a remote machine** (SSH, devbox, container, cloud session): the user cannot see files
+  there. Give the command to run **on their own computer** to fetch the folder, for example
+  `scp -r USER@HOST:/home/alex/ai-wrapped-2026/out ./ai-wrapped-out`, with the real absolute path, and
+  the user and host filled in when you know them (placeholders otherwise).
+- **Artifact tool available**: offer to publish the page (artifacts start private; ask first, title
+  "Claude Wrapped 2026"). With it, the posters and the video can go as files of the same artifact, to be
+  downloaded from a phone for Instagram. A binary file must stay under 15 MB: render the video with
+  `--max-mb 15` (`ai-wrapped:video`).
+- **To a phone without an artifact**: the user moves the files with what they already use (a cloud drive,
+  AirDrop, a message to themselves). Never upload them to a third-party service yourself.
 - Never hand-edit the template for one person: everything goes through `stats.json`. To change the design,
   edit `${CLAUDE_PLUGIN_ROOT}/assets/template.html`; the `window.WRAPPED=null;` marker must stay.
 - In the reply, say in one line which sources were used and over which period.
