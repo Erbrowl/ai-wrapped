@@ -181,8 +181,10 @@ def scan_apps():
 
 
 def first_seen(roots):
-    spec = importlib.util.spec_from_file_location("collect_git", os.path.join(os.path.dirname(os.path.abspath(__file__)), "collect_git.py"))
-    cg = importlib.util.module_from_spec(spec); spec.loader.exec_module(cg)
+    cg = sys.modules.get("collect_git")  # preloaded by the machine_kit.py runner, which has no file next to it
+    if cg is None:
+        spec = importlib.util.spec_from_file_location("collect_git", os.path.join(os.path.dirname(os.path.abspath(__file__)), "collect_git.py"))
+        cg = importlib.util.module_from_spec(spec); spec.loader.exec_module(cg)
     out = {}
     probes = {"claude_coauthor_trailer": ["log", *cg.ALL, "-i", "--grep=co-authored-by: claude", "--format=%aI"],
               "claude_github_app_commit": ["log", *cg.ALL, "--author=noreply@anthropic.com", "--format=%aI"],
