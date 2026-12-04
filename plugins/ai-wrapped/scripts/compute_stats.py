@@ -6,8 +6,11 @@ Usage:
       --usage usage-devbox.json --usage usage-laptop.json \
       --group "Orbit=orbit-app,orbit-infra" --desc "Orbit=Planificateur de trajets" \
       --exclude secret-client-repo --first-chat "2026-01-13|Écrire un script de sauvegarde" --out stats.json
+  python3 compute_stats.py --selftest
 
 Every input is optional except --name: cards without data are simply not shown.
+"profile" holds what sets two Wrapped apart: peak hour and chronotype, week and weekend share, shape of the
+year by month, agent archetype (from tools, actions per prompt and models; works without git).
 --git repeats (one file per machine): a commit found in several files (same repository cloned twice) counts once.
 --usage takes ccusage-shaped files: `npx -y ccusage@latest daily --json`, claude_logs_stats.py --usage-out or
 codex_logs_stats.py --usage-out. All usage sources are summed: never pass two sources for the same logs.
@@ -98,6 +101,186 @@ def persona(types, night_share, claude_share, total):
     return t, txt.format(docs=docs, feat=feat, fix=fix, test=types.get("test", 0), night=round(night_share * 100), total=total)
 
 
+ARCHETYPE = {
+    "en": {"conductor": ("The conductor", "{sub} subagents sent on missions. You delegate like a boss."),
+           "plugged": ("The plugged-in", "{mcp}% of your agents' actions go through MCP tools. Plugged into everything that moves."),
+           "researcher": ("The researcher", "{web} web searches and page reads. Always one question ahead."),
+           "autopilot": ("The autopilot", "{pp} actions per prompt on average. One sentence from you, an afternoon of work for them."),
+           "terminal": ("The terminal native", "{term}% of the actions are shell commands. The terminal is still your best friend."),
+           "writer": ("The writer", "{edit}% of the actions are file edits. Writes more than it talks."),
+           "talker": ("The conversationalist", "Fewer actions, more conversation. You think it through with Claude first."),
+           "loyalist": ("The loyalist", "{top}% of your tokens on {model}. Loyal to the post."),
+           "taster": ("The model taster", "{n} models tried, none above {top}%. You like to compare."),
+           "allrounder": ("The all-rounder", "Commands, edits, searches, a bit of everything. And it works.")},
+    "fr": {"conductor": ("Le chef d'orchestre", "{sub} sous-agents envoyés en mission. Tu délègues comme un chef."),
+           "plugged": ("Le branché", "{mcp} % des actions de tes agents passent par des outils MCP. Branché sur tout ce qui bouge."),
+           "researcher": ("Le chercheur", "{web} recherches et lectures web. Toujours une question d'avance."),
+           "autopilot": ("Le pilote automatique", "{pp} actions par prompt en moyenne. Une phrase de toi, un après-midi de travail pour eux."),
+           "terminal": ("L'enfant du terminal", "{term} % des actions sont des commandes. Le terminal reste ton meilleur ami."),
+           "writer": ("La plume", "{edit} % des actions modifient des fichiers. Ça écrit plus que ça ne parle."),
+           "talker": ("Le causeur", "Moins d'actions, plus de discussion. Tu réfléchis avec Claude d'abord."),
+           "loyalist": ("Le fidèle", "{top} % de tes tokens sur {model}. Fidèle au poste."),
+           "taster": ("Le dégustateur", "{n} modèles essayés, aucun au-dessus de {top} %. Tu aimes comparer."),
+           "allrounder": ("Le couteau suisse", "Commandes, modifications, recherches, un peu de tout. Et ça marche.")},
+}
+# Claude Code tool names and T3 Code categories, by kind of work
+TOOL_KIND = {"Bash": "term", "command_execution": "term", "Edit": "edit", "Write": "edit", "MultiEdit": "edit",
+             "NotebookEdit": "edit", "file_change": "edit", "WebSearch": "web", "WebFetch": "web", "web_search": "web",
+             "dynamic_tool": "mcp", "Agent": "sub", "Task": "sub", "subagent": "sub"}
+
+
+def num(n):
+    s = f"{round(n):,}"
+    return s.replace(",", " ") if LANG == "fr" else s
+
+
+def tool_kinds(calls):
+    """Raw tool counts -> (calls per kind, total of the tools a user would recognize)."""
+    k, total = collections.Counter(), 0
+    for n, v in calls.items():
+        if n in HIDDEN_TOOLS or n == "Skill" or n.startswith("mcp__t3-code__"):
+            continue
+        total += v
+        kind = "mcp" if n.startswith("mcp__") else TOOL_KIND.get(n)
+        if kind:
+            k[kind] += v
+    return k, total
+
+
+def archetype(kinds=None, calls=0, prompts=0, per_prompt=None, models=(), tokens=0, model_count=0, chats=0):
+    """How the agents were used, git or not: the first trait that stands out wins.
+    models: [(name, tokens)] biggest first; chats: prompts typed on claude.ai."""
+    kinds = kinds or {}
+    sh = lambda k: kinds.get(k, 0) / calls if calls else 0
+    top = models[0][1] / tokens if models and tokens else 0
+    a = None
+    if calls >= 50:  # below that, tool shares are noise
+        if kinds.get("sub", 0) >= 10 and prompts and kinds["sub"] / prompts >= .15:
+            a = "conductor"
+        elif sh("mcp") >= .15:
+            a = "plugged"
+        elif sh("web") >= .12:
+            a = "researcher"
+        elif per_prompt and per_prompt >= 15:
+            a = "autopilot"
+        elif sh("term") >= .5:
+            a = "terminal"
+        elif sh("edit") >= .3:
+            a = "writer"
+    if not a and ((calls and prompts >= 20 and per_prompt < 2) or chats > prompts):
+        a = "talker"
+    elif not a and top >= .8:
+        a = "loyalist"
+    elif not a and model_count >= 3 and 0 < top < .5:
+        a = "taster"
+    elif not a and (calls or prompts or models):
+        a = "allrounder"
+    if not a:
+        return None
+    t, txt = ARCHETYPE[LANG][a]
+    pc = lambda x: round(x * 100)
+    return {"id": a, "title": t, "text": txt.format(sub=num(kinds.get("sub", 0)), mcp=pc(sh("mcp")), web=num(kinds.get("web", 0)),
+                                                    pp=round(per_prompt or 0), term=pc(sh("term")), edit=pc(sh("edit")),
+                                                    top=pc(top), model=models[0][0] if models else "", n=model_count)}
+
+
+def chrono(h):
+    """Peak hour -> 0 deep night, 1 dawn, 2 morning, 3 afternoon, 4 evening, 5 late evening."""
+    return 0 if h < 5 else 1 if h < 8 else 2 if h < 12 else 3 if h < 17 else 4 if h < 21 else 5
+
+
+def week_of(by_day):
+    w = [0] * 7
+    for d, v in by_day.items():
+        w[dt.date.fromisoformat(d).weekday()] += v
+    return w
+
+
+def week_profile(week):
+    tot = sum(week)
+    if not tot:
+        return None
+    we = (week[5] + week[6]) / tot  # an even spread puts 2/7 on weekends
+    return {"week": week, "weekday": DAYS[LANG][week.index(max(week))], "weekend_share": round(we, 3),
+            "week_kind": "weekend" if we >= .4 else "weekdays" if we <= .1 else "mixed"}
+
+
+def month_keys(a, b):
+    y, m, out = int(a[:4]), int(a[5:7]), []
+    while f"{y}-{m:02d}" <= b[:7]:
+        out.append(f"{y}-{m:02d}")
+        y, m = (y, m + 1) if m < 12 else (y + 1, 1)
+    return out
+
+
+def monthly(by_day):
+    """{iso date: value} -> [[YYYY-MM, value per day]]: a month started on the 20th is not a weak month.
+    An edge month with under 7 days covered is left out: too few days to say anything."""
+    ds = sorted(d for d, v in by_day.items() if v)
+    if not ds:
+        return []
+    tot, n = collections.Counter(), collections.Counter()
+    d, end = dt.date.fromisoformat(ds[0]), dt.date.fromisoformat(ds[-1])
+    while d <= end:
+        k = d.isoformat()
+        tot[k[:7]] += by_day.get(k, 0); n[k[:7]] += 1
+        d += dt.timedelta(days=1)
+    ks = sorted(n)
+    while len(ks) > 1 and n[ks[0]] < 7:
+        ks.pop(0)
+    while len(ks) > 1 and n[ks[-1]] < 7:
+        ks.pop()
+    return [[k, tot[k] / n[k]] for k in ks]
+
+
+def trajectory(months):
+    """Shape of the year from [[YYYY-MM, value]] (4 months at least): rise, fade, peak, summer or steady."""
+    if len(months) < 4:
+        return None
+    v = [x[1] for x in months]
+    a, b = (v[0] + v[1]) / 2, (v[-2] + v[-1]) / 2
+    p = v.index(max(v))
+    if 1 < p < len(v) - 2 and v[p] >= 2 * max(a, b):
+        kind = "summer" if months[p][0][5:] in ("06", "07", "08") else "peak"
+    elif b >= 1.5 * a:
+        kind = "rise"
+    elif a >= 1.5 * b:
+        kind = "fade"
+    else:
+        kind = "steady"
+    return {"kind": kind, "ratio": round(b / a, 1) if a else None, "peak": months[p][0]}
+
+
+def profile(st, t3raw, logs_tools, chat_raw):
+    """What makes this Wrapped differ from another one: rhythm, shape of the year, agent archetype."""
+    p = {}
+    t, lg, g, u = (st.get(k) or {} for k in ("t3", "logs", "git", "usage"))
+    t3raw = t3raw or {}
+    for hours, of in ((t.get("prompt_hours"), "prompts"), (lg.get("prompt_hours"), "prompts"), (g.get("hours"), "commits")):
+        if hours and max(hours):
+            h = hours.index(max(hours))
+            p.update(peak_hour=h, chrono=chrono(h), hours=hours, hours_of=of)
+            break
+    w = next((week_profile(x) for x in (t3raw.get("prompts_by_weekday"), week_of(u.get("by_day") or {}), g.get("week")) if x and sum(x)), None)
+    if w:
+        p.update(w)
+    bm = (chat_raw or {}).get("by_month") or {}
+    ks = sorted(k for k, v in bm.items() if v)
+    mo = monthly(u.get("by_day") or {}) or monthly(t3raw.get("prompts_by_day") or {}) or \
+        ([[k, bm.get(k, 0)] for k in month_keys(ks[0], ks[-1])] if ks else [])
+    tr = trajectory(mo)
+    if tr:
+        p["months"] = [[k, round(v)] for k, v in mo]
+        p["trajectory"] = tr
+    kinds, calls = tool_kinds(t3raw.get("tool_calls") or {} if st.get("t3") else logs_tools)
+    models = [(m["name"], m["tokens"]) for m in u.get("models") or [] if m.get("tokens")]
+    a = archetype(kinds, calls, t.get("prompts") or lg.get("prompts") or 0, t.get("per_prompt") or lg.get("per_prompt"),
+                  models, u.get("total_tokens") or 0, u.get("model_count") or len(models), (chat_raw or {}).get("human_messages") or 0)
+    if a:
+        p["archetype"] = a
+    return p
+
+
 def git_stats(commits, year, groups, descs, exclude):
     g2 = {}
     for disp, members in groups.items():
@@ -166,7 +349,7 @@ def git_stats(commits, year, groups, descs, exclude):
         "first": {"date": fmt_date(first["t"]), "time": fmt_time(first["t"]), "repo": first["proj"]},
         "hours": hours, "peak_hour": hours.index(max(hours)), "night": night,
         "latest": {"date": fmt_date(late["t"]), "time": fmt_time(late["t"]), "repo": late["proj"]},
-        "weekday": DAYS[LANG][wd.most_common(1)[0][0]],
+        "weekday": DAYS[LANG][wd.most_common(1)[0][0]], "week": [wd[i] for i in range(7)],
         "streak": {"longest": best, "from": fmt_date(bs), "to": fmt_date(be), "current": run},
         "busiest": {"count": top_day, "dates": [fmt_date(x) for x in busiest[:3]]},
         "types": dict(types), "persona": {"title": p[0], "text": p[1]},
@@ -353,7 +536,7 @@ def t3_stats(d):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--name", required=True)
+    ap.add_argument("--name")
     ap.add_argument("--year", type=int, default=dt.date.today().year)
     ap.add_argument("--git", action="append", default=[], help="git.json from collect_git.py; repeatable, commits deduplicated by hash")
     ap.add_argument("--usage", action="append", default=[])
@@ -368,7 +551,12 @@ def main():
     ap.add_argument("--lang", choices=["en", "fr"], default="en")
     ap.add_argument("--first-chat", help='"YYYY-MM-DD|title of the first conversation of the year"')
     ap.add_argument("--out", default="stats.json")
+    ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    if not a.name:
+        ap.error("--name is required")
     global LANG
     LANG = a.lang
     groups = {g.split("=", 1)[0].strip(): [x.strip() for x in g.split("=", 1)[1].split(",")] for g in a.group}
@@ -380,7 +568,7 @@ def main():
             for c in json.load(open(f)):
                 commits.setdefault(c.get("hash") or id(c), c)
         st["git"] = git_stats(list(commits.values()), a.year, groups, descs, set(a.exclude))
-    raws = []
+    raws, merged, c = [], None, None
     if a.usage:
         raws.append(ccusage_raw(a.usage))
     if a.t3:
@@ -430,8 +618,60 @@ def main():
     if a.first_chat:
         d, t = a.first_chat.split("|", 1)
         st["first_chat"] = {"date": fmt_date(dt.date.fromisoformat(d.strip())), "iso": d.strip(), "title": t.strip()}
+    logs_tools = sum((collections.Counter(json.load(open(f)).get("tools") or {}) for f in a.logs), collections.Counter())
+    st["profile"] = profile(st, merged, logs_tools, c)
     json.dump(st, open(a.out, "w"), ensure_ascii=False, indent=1)
-    print(json.dumps({k: (v if not isinstance(v, dict) else {kk: vv for kk, vv in v.items() if kk not in ("grid", "hours", "daily", "by_day", "types")}) for k, v in st.items()}, ensure_ascii=False, indent=1))
+    print(json.dumps({k: (v if not isinstance(v, dict) else {kk: vv for kk, vv in v.items() if kk not in ("grid", "hours", "daily", "by_day", "types", "week", "months")}) for k, v in st.items()}, ensure_ascii=False, indent=1))
+
+
+def selftest():
+    global LANG
+    for LANG in ("en", "fr"):
+        seen = set()
+        cases = [
+            ("conductor", dict(kinds={"sub": 300, "term": 600}, calls=2000, prompts=1000, per_prompt=2)),
+            ("plugged", dict(kinds={"mcp": 400, "term": 600}, calls=2000, prompts=200, per_prompt=10)),
+            ("researcher", dict(kinds={"web": 300, "term": 600}, calls=2000, prompts=200, per_prompt=10)),
+            ("autopilot", dict(kinds={"term": 600, "edit": 400}, calls=3000, prompts=150, per_prompt=20)),
+            ("terminal", dict(kinds={"term": 1200, "edit": 300}, calls=2000, prompts=200, per_prompt=10)),
+            ("writer", dict(kinds={"term": 500, "edit": 700}, calls=2000, prompts=200, per_prompt=10)),
+            ("talker", dict(kinds={"term": 20, "edit": 10}, calls=60, prompts=40, per_prompt=1.5)),
+            ("talker", dict(chats=300)),
+            ("loyalist", dict(prompts=80, models=[("Opus 5.5", 900), ("Sonnet 5.5", 100)], tokens=1000, model_count=2)),
+            ("loyalist", dict(kinds={"term": 10}, calls=20, prompts=10, per_prompt=2, models=[("GPT 5", 95)], tokens=100, model_count=1)),
+            ("taster", dict(models=[("A", 40), ("B", 30), ("C", 20), ("D", 10)], tokens=100, model_count=4)),
+            ("allrounder", dict(kinds={"term": 400, "edit": 300, "web": 100}, calls=1500, prompts=200, per_prompt=7.5,
+                                models=[("A", 60), ("B", 40)], tokens=100, model_count=2)),
+        ]
+        for want, kw in cases:
+            got = archetype(**kw)
+            assert got and got["id"] == want, (LANG, want, got)
+            assert "{" not in got["text"] and got["title"], got
+            seen.add(want)
+        assert seen == set(ARCHETYPE[LANG]), set(ARCHETYPE[LANG]) - seen
+        assert archetype() is None
+        assert archetype(kinds={"sub": 5}, calls=40, prompts=30, per_prompt=4)["id"] == "allrounder", "a few calls set no trait"
+        assert [chrono(h) for h in range(24)] == [0] * 5 + [1] * 3 + [2] * 4 + [3] * 5 + [4] * 4 + [5] * 3
+        assert week_profile([1, 1, 1, 1, 1, 5, 5])["week_kind"] == "weekend"
+        assert week_profile([5, 9, 5, 5, 5, 0, 0])["week_kind"] == "weekdays"
+        w = week_profile([4, 4, 4, 4, 6, 3, 3])
+        assert w["week_kind"] == "mixed" and w["weekday"] == DAYS[LANG][4], w
+        assert week_profile([0] * 7) is None
+        assert week_of({"2026-12-05": 3, "2026-12-07": 2}) == [2, 0, 0, 0, 0, 3, 0]
+    assert monthly({"2026-01-01": 31, "2026-03-31": 31}) == [["2026-01", 1], ["2026-02", 0], ["2026-03", 1]]
+    assert monthly({"2026-01-29": 9, "2026-02-01": 28, "2026-03-03": 9}) == [["2026-02", 1]], "edge months under 7 days dropped"
+    assert archetype(prompts=900, models=[("GPT 5", 45), ("o4", 35), ("GPT 5 mini", 20)], tokens=100, model_count=3)["id"] == "taster", \
+        "no tool data (Codex) is not a conversation"
+    assert month_keys("2025-11", "2026-02") == ["2025-11", "2025-12", "2026-01", "2026-02"]
+    M = lambda *v: [[f"2026-{i + 1:02d}", x] for i, x in enumerate(v)]
+    assert trajectory(M(1, 1, 1)) is None, "three months tell no story"
+    assert trajectory(M(1, 1, 2, 4, 8, 8)) == {"kind": "rise", "ratio": 8.0, "peak": "2026-05"}
+    assert trajectory(M(8, 8, 4, 2, 1, 1))["kind"] == "fade"
+    assert trajectory(M(5, 6, 5, 4, 5, 6))["kind"] == "steady"
+    assert trajectory(M(1, 1, 1, 9, 1, 1))["kind"] == "peak"
+    assert trajectory(M(1, 1, 1, 1, 1, 1, 9, 1, 1))["kind"] == "summer"
+    assert trajectory(M(1, 1, 1, 1, 1, 1, 1, 1, 9))["kind"] == "rise", "a last-month jump is a rise, not a peak"
+    print("selftest ok")
 
 
 if __name__ == "__main__":
