@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """Estimate the tokens of a whole window (12 rolling months, or a calendar year) from the measured days,
-with a confidence index. Never projects beyond today.
+with a confidence index when extrapolated. Never projects beyond today.
 
 Usage: python3 estimate.py stats.json [--plans plans.json] [--year 2026] [--allow-missing] [--lang en|fr] [--out estimate.json]
+       python3 estimate.py stats.json --retention retention-laptop.json [--retention ...] --suggest-plans plans-suggested.json
        python3 estimate.py --selftest
+
+--suggest-plans (with --retention, outputs of retention_scan.py) only prefills a plans table for the user to
+confirm, then exits: months before the first Claude Code token -> none (claude.ai chat is not counted in
+tokens anyway), months from the earliest measured data on -> the current plan tier, others plan null, to be
+declared. It prints the evidence next to it. A null plan still counts as missing when passed with --plans.
 
 stats.json: output of compute_stats.py (uses usage.by_day). plans.json: the subscription of each month,
 {"2026-01": {"plan": "pro", "at_limit": true}, ...}, plans: none, free, pro, max5x, max20x, team, api.
@@ -19,8 +25,8 @@ stats.json: output of compute_stats.py (uses usage.by_day). plans.json: the subs
     other plan, limit not confirmed, or api: ratio = quota ratio x 0.5 (1 x 0.5 for api), r 0.25;
     none or free: 0 tokens, r 1.
   low/high = central x (1 -/+ (1 - r)).
-- Confidence = 100 x (coverage + sum(days_i / window days x r_i)), times span/30 when the span is under
-  30 days. >= 80 high, >= 50 medium, else low.
+- Extrapolated mode only: confidence = 100 x (coverage + sum(days_i / window days x r_i)), times span/30 when
+  the span is under 30 days. >= 80 high, >= 50 medium, else low. A measured total has no confidence score.
 """
 import argparse, collections, datetime as dt, json, sys
 
@@ -134,22 +140,43 @@ def estimate(by_day, start, end, plans=None, allow_missing=False, lang="en"):
         out["mode"] = "extrapolated"
     else:
         out["mode"] = "measured"
-    score = 100 * (coverage + weight)
-    if span < 30:
-        score *= span / 30
-        reasons.append(tx["short"].format(n=span))
-    score = min(100, round(score))
-    lv = "high" if score >= 80 else "medium" if score >= 50 else "low"
-    out.update({"total_tokens": total, "low_tokens": low, "high_tokens": high,
-                "confidence": {"score": score, "level": lv, "label": tx[lv], "reasons": reasons}, "parts": parts,
+    out.update({"total_tokens": total, "low_tokens": low, "high_tokens": high, "parts": parts,
                 "note": tx["note_extra" if out["mode"] == "extrapolated" else "note_measured"]})
+    if out["mode"] == "extrapolated":
+        score = 100 * (coverage + weight)
+        if span < 30:
+            score *= span / 30
+            reasons.append(tx["short"].format(n=span))
+        score = min(100, round(score))
+        lv = "high" if score >= 80 else "medium" if score >= 50 else "low"
+        out["confidence"] = {"score": score, "level": lv, "label": tx[lv], "reasons": reasons}
+    return out
+
+
+def suggest(retentions, by_day, start, end):
+    """Prefilled plans for the user to confirm: none before the first Claude Code token, the current plan from
+    the earliest measured month on, null (to declare) in between."""
+    accs = [r.get("account") or {} for r in retentions]
+    first = min((x["claude_code_first_token"] for x in accs if x.get("claude_code_first_token")), default=None)
+    cur = next((x["current_plan"] for x in accs if x.get("current_plan") in PLANS), None)
+    measured = [k[:7] for k, v in by_day.items() if v] + [m for r in retentions for m in r.get("token_months") or []]
+    m0 = min(measured, default=None)
+    out = {}
+    for m in sorted({d.strftime("%Y-%m") for d in days(start, end)}):
+        if first and m < first[:7]:
+            out[m] = {"plan": "none", "why": "before the first Claude Code token (claude.ai chat is not counted in tokens)"}
+        elif cur and m0 and m >= m0:
+            out[m] = {"plan": cur, "why": "measured data, current plan"}
+        else:
+            out[m] = {"plan": None, "why": "to declare"}
     return out
 
 
 def selftest():
     D = dt.date
     full = {d.isoformat(): 100 for d in days(D(2026, 1, 1), D(2026, 12, 31))}
-    assert estimate(full, D(2026, 1, 1), D(2026, 12, 31), {"2026-01": {"plan": "pro"}})["mode"] == "measured"
+    e = estimate(full, D(2026, 1, 1), D(2026, 12, 31), {"2026-01": {"plan": "pro"}})
+    assert e["mode"] == "measured" and "confidence" not in e, e
     for bad in ({}, {"2026-03-01": 0}):
         try:
             estimate(bad, D(2026, 1, 1), D(2026, 12, 31)); assert False, "no data must be refused"
@@ -168,6 +195,20 @@ def selftest():
     mixed = dict(allpro, **{f"2026-{m:02d}": {"plan": "max5x"} for m in range(7, 13)})
     e = estimate(half, D(2026, 1, 1), D(2026, 12, 31), mixed)
     assert e["parts"][1]["label"] == "pro (guess)" and e["total_tokens"] < 18400 * 1.1, e
+    # none: 0 tokens, full reliability
+    early = dict(allpro, **{f"2026-{m:02d}": {"plan": "none"} for m in range(1, 4)})
+    e = estimate(half, D(2026, 1, 1), D(2026, 12, 31), early)
+    assert e["parts"][1]["label"] == "none (none)" and e["parts"][1]["tokens"] == 0, e["parts"]
+    assert abs(e["total_tokens"] - (36500 - 9000)) < 100, e["total_tokens"]
+    # suggest-plans from a retention file (invented dates)
+    ret = {"account": {"claude_code_first_token": "2026-03-14", "current_plan": "max5x"}, "token_months": ["2026-06"]}
+    s = suggest([ret], half, D(2026, 1, 1), D(2026, 12, 31))
+    assert [s[f"2026-{m:02d}"]["plan"] for m in range(1, 13)] == ["none", "none", None, None, None] + ["max5x"] * 7, s
+    try:
+        estimate(half, D(2026, 1, 1), D(2026, 12, 31), s); assert False, "null plans must be refused"
+    except SystemExit as x:
+        assert "2026-03" in str(x)
+    assert all(v["plan"] is None for v in suggest([{"account": {"current_plan": "enterprise"}}], {}, D(2026, 1, 1), D(2026, 2, 1)).values())
     print("selftest ok")
 
 
@@ -179,6 +220,8 @@ def main():
     ap.add_argument("--allow-missing", action="store_true")
     ap.add_argument("--lang", choices=["en", "fr"], default="en")
     ap.add_argument("--out", default="estimate.json")
+    ap.add_argument("--retention", action="append", default=[], help="retention-MACHINE.json from retention_scan.py")
+    ap.add_argument("--suggest-plans", metavar="OUT", help="write a prefilled plans table to confirm, then exit")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
@@ -190,7 +233,25 @@ def main():
         start, end = dt.date(a.year, 1, 1), min(dt.date(a.year, 12, 31), today)
     else:
         start, end = today - dt.timedelta(days=364), today
-    by_day = (json.load(open(a.stats)).get("usage") or {}).get("by_day") or {}
+    st = json.load(open(a.stats))
+    by_day = (st.get("usage") or {}).get("by_day") or {}
+    if a.suggest_plans:
+        rets = [json.load(open(f)) for f in a.retention]
+        accs = [r.get("account") or {} for r in rets]
+        first = lambda k: min((x[k] for x in accs if x.get(k)), default=None)
+        ev = {"claude_code_first_token": first("claude_code_first_token"),
+              "current_plan": next((x["current_plan"] for x in accs if x.get("current_plan")), None),
+              "account_created": first("account_created"), "subscription_created": first("subscription_created"),
+              "earliest_local_trace": min((r["earliest_local_trace"] for r in rets if r.get("earliest_local_trace")), default=None),
+              "earliest_measured_day": min((k for k, v in by_day.items() if v), default=None),
+              "first_commit_of_the_year": ((st.get("git") or {}).get("first") or {}).get("date")}
+        s = suggest(rets, by_day, start, end)
+        json.dump(s, open(a.suggest_plans, "w"), indent=1)
+        print("evidence:", json.dumps(ev, ensure_ascii=False))
+        for m, v in s.items():
+            print(f"  {m}  {v['plan'] or '?':7} {v['why']}")
+        print(f"-> {a.suggest_plans} (a suggestion: every month must be confirmed or edited by the user)")
+        return
     e = estimate(by_day, start, end, json.load(open(a.plans)) if a.plans else None, a.allow_missing, a.lang)
     json.dump(e, open(a.out, "w"), ensure_ascii=False, indent=1)
     print(json.dumps(e, ensure_ascii=False, indent=1))
