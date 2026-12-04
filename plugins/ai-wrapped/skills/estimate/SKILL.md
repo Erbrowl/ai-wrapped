@@ -36,20 +36,23 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/estimate.py stats.json --retention retenti
   --retention retention-devbox.json --suggest-plans plans-suggested.json
 ```
 
-It prints the evidence and a suggested table: months before the first Claude Code token as `none`, months
-from the earliest measured data on as the current plan tier, the others empty. If the user pasted their
+It prints the evidence and a suggested table: months before the account was created as `none`, months
+from the earliest measured data on as the current plan tier, the others empty. Months before the first
+Claude Code token are NOT zeroed: the plan quota is shared by claude.ai, the desktop and mobile apps and
+Claude Code, so someone who used claude.ai heavily before Claude Code burned the same quota. An extrapolated
+month therefore stands for all Claude usage under that plan, not only agents. If the user pasted their
 billing history (`ai-wrapped:collect`), prefill from the invoices instead, which give the real plan per month.
 
 Ask the plans **as ranges**, in one message, with the evidence next to them: first Claude Code token date,
-current plan tier, earliest local trace, earliest commit of the year. For example: "January to March: none
-(before your first Claude Code token), September to December: Max 5x (measured, your current plan). What did
-you have from April to August?" Plans: `none`, `free`, `pro`, `max5x`, `max20x`, `team`, `api`. You expand
+current plan tier, earliest local trace, earliest commit of the year. For example: "September to December:
+Max 5x (measured, your current plan). What did you have from January to August? Your first Claude Code token
+is in April: before that, did you hit the limit on claude.ai?" Plans: `none`, `free`, `pro`, `max5x`, `max20x`, `team`, `api`. You expand
 the ranges into months.
 
-If the answer contradicts the evidence (a paid plan used with Claude Code before the first token date, a
-plan other than the current tier for measured months, `none` for months with activity), point it out once
-and keep the user's answer if they confirm it. `none` means no Claude Code tokens; claude.ai chat is never
-counted in tokens anyway.
+If the answer contradicts the evidence (a plan other than the current tier for measured months, `none` for
+months with activity, a paid plan before the account existed), point it out once and keep the user's answer
+if they confirm it. `none` means no Claude subscription that month (nothing on claude.ai nor Claude Code).
+"At the limit" counts claude.ai and Claude Code together.
 
 ## 4. Confirm, then ask about limits
 
@@ -85,7 +88,8 @@ Give the user, in the conversation:
 - when extrapolated: the low and high range, the confidence score, its label and its reasons (from
   `confidence.reasons`). A measured total has no confidence score: present none;
 - the month-by-month plan table you used;
-- that claude.ai chat usage is not counted in tokens (the export has none).
+- that measured months count agent tokens only (logs, T3, ccusage), while extrapolated months stand for the
+  whole plan quota, claude.ai included: the yearly total is "Claude usage", not "Claude Code usage".
 
 Say clearly that **none of this appears in the deliverables**: the story, the posters and the video show a
 single token total (the estimate's total when `--estimate` is passed), with no confidence index, no range,

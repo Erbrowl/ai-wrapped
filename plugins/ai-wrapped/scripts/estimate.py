@@ -7,9 +7,9 @@ Usage: python3 estimate.py stats.json [--plans plans.json] [--year 2026] [--allo
        python3 estimate.py --selftest
 
 --suggest-plans (with --retention, outputs of retention_scan.py) only prefills a plans table for the user to
-confirm, then exits: months before the first Claude Code token -> none (claude.ai chat is not counted in
-tokens anyway), months from the earliest measured data on -> the current plan tier, others plan null, to be
-declared. It prints the evidence next to it. A null plan still counts as missing when passed with --plans.
+confirm, then exits: months before the account was created -> none, months from the earliest measured data
+on -> the current plan tier, others plan null, to be declared (including months before the first Claude Code
+token: the plan quota is shared with claude.ai, so an extrapolated month stands for all Claude usage). It prints the evidence next to it. A null plan still counts as missing when passed with --plans.
 
 stats.json: output of compute_stats.py (uses usage.by_day). plans.json: the subscription of each month,
 {"2026-01": {"plan": "pro", "at_limit": true}, ...}, plans: none, free, pro, max5x, max20x, team, api.
@@ -154,17 +154,19 @@ def estimate(by_day, start, end, plans=None, allow_missing=False, lang="en"):
 
 
 def suggest(retentions, by_day, start, end):
-    """Prefilled plans for the user to confirm: none before the first Claude Code token, the current plan from
-    the earliest measured month on, null (to declare) in between."""
+    """Prefilled plans for the user to confirm: none before the account existed, the current plan from the
+    earliest measured month on, null (to declare) in between. The plan quota is shared by claude.ai, the apps
+    and Claude Code, so months before the first Claude Code token are declared, not zeroed: heavy claude.ai
+    use under the same plan burns the same quota."""
     accs = [r.get("account") or {} for r in retentions]
-    first = min((x["claude_code_first_token"] for x in accs if x.get("claude_code_first_token")), default=None)
+    first = min((x["account_created"] for x in accs if x.get("account_created")), default=None)
     cur = next((x["current_plan"] for x in accs if x.get("current_plan") in PLANS), None)
     measured = [k[:7] for k, v in by_day.items() if v] + [m for r in retentions for m in r.get("token_months") or []]
     m0 = min(measured, default=None)
     out = {}
     for m in sorted({d.strftime("%Y-%m") for d in days(start, end)}):
         if first and m < first[:7]:
-            out[m] = {"plan": "none", "why": "before the first Claude Code token (claude.ai chat is not counted in tokens)"}
+            out[m] = {"plan": "none", "why": "before the Claude account was created"}
         elif cur and m0 and m >= m0:
             out[m] = {"plan": cur, "why": "measured data, current plan"}
         else:
@@ -201,7 +203,8 @@ def selftest():
     assert e["parts"][1]["label"] == "none (none)" and e["parts"][1]["tokens"] == 0, e["parts"]
     assert abs(e["total_tokens"] - (36500 - 9000)) < 100, e["total_tokens"]
     # suggest-plans from a retention file (invented dates)
-    ret = {"account": {"claude_code_first_token": "2026-03-14", "current_plan": "max5x"}, "token_months": ["2026-06"]}
+    ret = {"account": {"account_created": "2026-03-14", "claude_code_first_token": "2026-05-02", "current_plan": "max5x"},
+           "token_months": ["2026-06"]}
     s = suggest([ret], half, D(2026, 1, 1), D(2026, 12, 31))
     assert [s[f"2026-{m:02d}"]["plan"] for m in range(1, 13)] == ["none", "none", None, None, None] + ["max5x"] * 7, s
     try:
