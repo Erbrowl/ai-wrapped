@@ -37,7 +37,11 @@ Ask only for what is missing, in a single message:
 2. **Where the git repositories are** (local folders, or GitHub repositories) and **which git identity**
    the user commits with (e-mail, name). If they are unsure, `collect_git.py --list-authors` shows the most
    frequent authors in their terminal (see `ai-wrapped:collect`).
-3. **Where their agents run** (laptop, devbox, server, work machine), for the usage part.
+3. **Where their agents run** (laptop, devbox, server, work machine), for the usage part. For each machine
+   other than this one: its OS (Windows, macOS, Linux, or WSL on a Windows PC, then the Windows user folder
+   if Claude Code also runs on the Windows side). Each gets one command to paste there, built with
+   `machine_kit.py` (`ai-wrapped:collect`, section 7). Tell the user now not to launch Claude Code on those
+   machines before running it: its startup cleanup can delete old transcripts.
 4. **Their time zone**, as an IANA name (`Europe/Paris`, `America/New_York`). Suggest one from the dominant
    UTC offset of their commits (`collect_git.py` prints it) or from the machine, but let them confirm:
    servers often run in UTC, and the favorite hour, days and streaks depend on it.
@@ -45,23 +49,28 @@ Ask only for what is missing, in a single message:
 
 ## Time zone
 
-Run every collector with the confirmed zone in front of it, on every machine (Linux, macOS, WSL):
-`TZ=Europe/Paris python3 ...`. On native Windows, do not set `TZ` (Python there does not read IANA names):
-it follows the Windows time zone, so check that it is the user's.
+Run every collector with the confirmed zone in front of it (Linux, macOS, WSL): `TZ=Europe/Paris python3 ...`;
+for other machines, `machine_kit.py --tz` bakes it into their command. On native Windows, do not set `TZ`
+(Python there does not read IANA names): it follows the Windows time zone, so check that it is the user's.
 
 ## Work directory
 
 Create a work directory outside any git repository, by default `~/ai-wrapped-<year>/`, and write every
-intermediate file there (git.json, usage files, stats.json, estimate.json, outputs). Nothing personal
-goes into a repository.
+intermediate file there (git.json, usage files, stats.json, estimate.json) and the deliverables under its
+`out/` folder. Nothing personal goes into a repository.
 
 ## Flow
 
 1. `ai-wrapped:collect`: retention scan first (how far back each machine goes), then every available
-   source into the work directory.
+   source into the work directory; other machines through the machine kit and `import_machine.py`.
 2. `ai-wrapped:estimate`: decide measured vs extrapolated, ask for the subscription history if needed,
    write `estimate.json`. Its details stay in the chat.
 3. Show the repository and project list, apply exclusions and renames.
 4. The chosen outputs: `ai-wrapped:html` always builds the page (posters and video are rendered from it),
    then `ai-wrapped:stories` and `ai-wrapped:video` if requested.
-5. In the reply, say in one line which sources were used and over which period.
+5. Deliver as the Deliver section of `ai-wrapped:html` says: absolute paths under `out/`; offer to open
+   them when Claude Code runs on the user's computer, give the `scp` command to run on their computer when
+   it runs on a remote one; offer an artifact (page, posters, video) only if the tool exists, after asking
+   and after the user checked the name and project names. To a phone, the user moves the files with their
+   own tools; never upload them to a third-party service.
+6. In the reply, say in one line which sources were used and over which period.

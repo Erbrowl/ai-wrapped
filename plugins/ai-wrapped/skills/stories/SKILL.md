@@ -9,9 +9,11 @@ Talk to the user in their language. The posters take their language from the pag
 right `--lang` first (`ai-wrapped:html`).
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/render_share.py wrapped.html images/
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/render_share.py wrapped.html images/ tokens,recap,minuit
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/render_share.py out/wrapped.html out/posters/
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/render_share.py out/wrapped.html out/posters/ tokens,recap,minuit
 ```
+
+Run it from the work directory: the posters go to `<work dir>/out/posters/`.
 
 It exports up to 15 PNG posters at 1080x1920. Needs Playwright (`pip install playwright && playwright
 install chromium`, or `uvx --with playwright python ...`); the page loads its fonts from Google Fonts.
@@ -37,5 +39,6 @@ Any other story card id (`intro`, `pic`, `commits`...) also works: it is shown a
 Missing ones are skipped. The page itself shows a poster alone when `#share-<id>` is added to its address
 (for example `#share-recap`), and "Share the story" in the story opens the matching poster.
 
-No poster shows a confidence index, a range, a measured period or a subscription price. Send the images
-to the user with the page.
+No poster shows a confidence index, a range, a measured period or a subscription price. Deliver them with
+the page, as the Deliver section of `ai-wrapped:html` says: absolute paths, open or fetch command, artifact
+files only after asking, and the user moves them to a phone with their own tools.
