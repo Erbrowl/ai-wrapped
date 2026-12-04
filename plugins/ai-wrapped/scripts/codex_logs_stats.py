@@ -30,6 +30,16 @@ def t3_covered_since(d):
     return None
 
 
+def daily_row(d, ms, agent):
+    """One day in the shape of `ccusage daily --json` (cost left at 0). Same function in claude_logs_stats.py."""
+    tot = collections.Counter()
+    for b in ms.values():
+        tot.update(b)
+    return {"date": d, **tot, "totalTokens": sum(tot.values()), "totalCost": 0, "modelsUsed": list(ms),
+            "modelBreakdowns": [{"modelName": k, **v, "totalTokens": sum(v.values()), "cost": 0} for k, v in ms.items()],
+            "metadata": {"agents": [agent]}}
+
+
 ap = argparse.ArgumentParser()
 ap.add_argument("--dir", default=os.path.expanduser("~/.codex/sessions"))
 ap.add_argument("--year", type=int, default=dt.date.today().year)
@@ -84,8 +94,7 @@ out = {"sessions": len(sessions), "prompts": sum(prompts_day.values()),
 json.dump(out, open(a.out, "w"), indent=1)
 print(json.dumps({k: v for k, v in out.items() if k != "prompt_hours"}, indent=1))
 if a.usage_out and days:
-    rows = [{"date": d, "modelBreakdowns": [{"modelName": k, **v, "cost": 0} for k, v in ms.items()], "metadata": {"agents": ["codex"]}}
-            for d, ms in sorted(days.items())]
+    rows = [daily_row(d, ms, "codex") for d, ms in sorted(days.items())]
     json.dump({"daily": rows}, open(a.usage_out, "w"), indent=1)
     print(f"usage: {len(rows)} days -> {a.usage_out}", file=sys.stderr)
 elif a.usage_out:

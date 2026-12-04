@@ -9,6 +9,7 @@ Usage: python3 claude_logs_stats.py [--dir ~/.claude/projects] [--year 2026] [--
 for all dates, not only --year, so that estimate.py can use a rolling window. Streaming writes several
 lines per assistant message: each (message.id, requestId) is counted once. If a T3 Code usage cache
 already counts this directory, usage from its coverage date on is skipped (unless --force).
+longest_session_h is the longest stretch of continuous activity (pauses under 30 min), across sessions.
 """
 import argparse, collections, datetime as dt, glob, json, os, sys
 
@@ -27,6 +28,16 @@ def t3_covered_since(d):
     return None
 
 
+def daily_row(d, ms, agent):
+    """One day in the shape of `ccusage daily --json` (cost left at 0). Same function in codex_logs_stats.py."""
+    tot = collections.Counter()
+    for b in ms.values():
+        tot.update(b)
+    return {"date": d, **tot, "totalTokens": sum(tot.values()), "totalCost": 0, "modelsUsed": list(ms),
+            "modelBreakdowns": [{"modelName": k, **v, "totalTokens": sum(v.values()), "cost": 0} for k, v in ms.items()],
+            "metadata": {"agents": [agent]}}
+
+
 ap = argparse.ArgumentParser()
 ap.add_argument("--dir", default=os.path.expanduser("~/.claude/projects"))
 ap.add_argument("--year", type=int, default=dt.date.today().year)
@@ -36,8 +47,9 @@ ap.add_argument("--force", action="store_true", help="write usage even if T3 Cod
 a = ap.parse_args()
 covered = None if a.force else t3_covered_since(a.dir)
 if covered is not None:
-    print(f"note: a T3 Code usage cache counts this directory since {dt.datetime.fromtimestamp(covered / 1000):%Y-%m-%d}; "
-          "pass its t3-stats.json instead, and do not add these logs' prompts to T3's (--force to override)", file=sys.stderr)
+    print(f"note: a T3 Code usage cache counts this directory since {dt.datetime.fromtimestamp(covered / 1000):%Y-%m-%d}: "
+          "usage after that date is skipped; with that machine's t3-stats.json, pass this --out file with --logs "
+          "for tool names only (its prompts and sessions are not added to T3's). --force to override", file=sys.stderr)
 usage = {}
 
 sess = collections.defaultdict(list)
@@ -69,7 +81,7 @@ for f in glob.glob(os.path.join(a.dir, "**", "*.jsonl"), recursive=True):
                 prompts += 1; hours[t.hour] += 1; prompts_day[t.date().isoformat()] += 1
         elif e.get("type") == "assistant":
             replies += 1
-            if m.get("model"):
+            if m.get("model") and not m["model"].startswith("<"):  # "<synthetic>": local error replies, not a model
                 models[m["model"]] += 1
             for x in c if isinstance(c, list) else []:
                 if isinstance(x, dict) and x.get("type") == "tool_use":
@@ -78,16 +90,20 @@ for f in glob.glob(os.path.join(a.dir, "**", "*.jsonl"), recursive=True):
                     if p and x.get("name") in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
                         files.add(p)
 
-spans = []
-for sid, ts in sess.items():
-    ts.sort()
-    spans.append(((ts[-1] - ts[0]).total_seconds(), ts[0]))
-longest = max(spans, default=(0, None))
+# A resumed session spans days: the record is the longest stretch of activity, across sessions, with pauses
+# under 30 min (same rule as T3's work streak).
+longest, s0, e0 = (0, None), None, None
+for t in sorted(t for ts in sess.values() for t in ts):
+    if s0 is None or (t - e0).total_seconds() >= 1800:
+        s0 = t
+    e0 = t
+    if (e0 - s0).total_seconds() > longest[0]:
+        longest = ((e0 - s0).total_seconds(), s0)
 days = sorted({t.date() for ts in sess.values() for t in ts})
 out = {
     "sessions": len(sess), "prompts": prompts, "replies": replies,
     "start": days[0].isoformat() if days else None, "end": days[-1].isoformat() if days else None,
-    "active_days": len(days), "tools": dict(tools.most_common(12)), "tool_calls": sum(tools.values()),
+    "active_days": len(days), "tools": dict(tools.most_common(25)), "tool_calls": sum(tools.values()),
     "files_edited": len(files), "models": dict(models.most_common(8)),
     "longest_session_h": round(longest[0] / 3600, 1), "longest_session_date": longest[1].date().isoformat() if longest[1] else None,
     "prompt_hours": hours, "busiest_prompt_day": max(prompts_day.items(), key=lambda kv: kv[1], default=(None, 0)),
@@ -101,8 +117,7 @@ if a.usage_out and usage:
         b["outputTokens"] += u.get("output_tokens") or 0
         b["cacheCreationTokens"] += u.get("cache_creation_input_tokens") or 0
         b["cacheReadTokens"] += u.get("cache_read_input_tokens") or 0
-    rows = [{"date": d, "modelBreakdowns": [{"modelName": k, **v, "cost": 0} for k, v in ms.items()], "metadata": {"agents": ["claude"]}}
-            for d, ms in sorted(days.items())]
+    rows = [daily_row(d, ms, "claude") for d, ms in sorted(days.items())]
     json.dump({"daily": rows}, open(a.usage_out, "w"), indent=1)
     print(f"usage: {len(usage)} messages over {len(rows)} days -> {a.usage_out}", file=sys.stderr)
 elif a.usage_out:
