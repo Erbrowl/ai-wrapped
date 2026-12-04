@@ -38,6 +38,8 @@ No two Wrapped come out the same: every card is computed from your own numbers, 
 
 The status comes from your agent and Claude usage whenever there is some; with git alone, the git persona takes over, and with both, the git persona follows as a second line.
 
+The title and the assistant named in the sentences come from your data too: "Claude Wrapped" when Claude makes up 80% or more of your usage, "GPT Wrapped" (with Codex in the sentences) or "Gemini Wrapped" the same way, and "AI Wrapped" with sentences about "your agents" for a mix. Claude proposes them before building the page, and you can pick another one or type your own (`--title` and `--ai` of `compute_stats.py`).
+
 | Source | Cards it adds |
 |---|---|
 | Claude Code logs | tokens, models, prompts, actions per prompt and favorite tools, files touched, longest session, favorite hour, day and year |

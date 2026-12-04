@@ -40,6 +40,19 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/build_wrapped.py stats.json out/wrapped.ht
 - Read the summary `compute_stats.py` prints. Flag any odd figure (zero commits, dates outside the year,
   author badly filtered) before building the page.
 
+## Title and assistant name
+
+`compute_stats.py` picks them from the data and writes them to stats.json as `title` and `ai`: one provider at
+80% or more of the tokens (else of the prompts, else of the AI co-authors of commits when git is the only
+source) gives "Claude Wrapped" / "Claude", "GPT Wrapped" / "Codex" or "Gemini Wrapped" / "Gemini"; any other mix
+gives "AI Wrapped" with `ai` null, and the sentences then speak of "your agents" instead of naming one.
+
+After the first run, read `title` and `ai` from stats.json and show the user the proposal next to the
+alternatives: "Claude Wrapped", "GPT Wrapped", "AI Wrapped", or their own text (40 characters at most for the
+title, 20 for the assistant name). If they pick something else, rerun the same command with both flags, for
+example `--title "AI Wrapped" --ai ""` (empty `--ai`: generic sentences) or `--title "GPT Wrapped" --ai Codex`.
+When you can, ask in the same message as the repository and project check.
+
 ## Deliver
 
 Every deliverable goes under `<work dir>/out/`: `wrapped.html`, `posters/*.png` (`ai-wrapped:stories`),
@@ -54,7 +67,7 @@ Every deliverable goes under `<work dir>/out/`: `wrapped.html`, `posters/*.png` 
   `scp -r USER@HOST:/home/alex/ai-wrapped-2026/out ./ai-wrapped-out`, with the real absolute path, and
   the user and host filled in when you know them (placeholders otherwise).
 - **Artifact tool available**: offer to publish the page (artifacts start private; ask first, title
-  "Claude Wrapped 2026"). With it, the posters and the video can go as files of the same artifact, to be
+  the stats.json title and the year, "Claude Wrapped 2026" for example). With it, the posters and the video can go as files of the same artifact, to be
   downloaded from a phone for Instagram. A binary file must stay under 15 MB: render the video with
   `--max-mb 15` (`ai-wrapped:video`).
 - **To a phone without an artifact**: the user moves the files with what they already use (a cloud drive,

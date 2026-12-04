@@ -1,6 +1,6 @@
 ---
 name: ai-wrapped
-description: Builds a year-end "Wrapped" of someone's usage of Claude and AI agents (animated story page, shareable story posters, Instagram video) from git, Claude Code, Codex, T3 Code and claude.ai data. Use when someone asks for their AI Wrapped, Claude Wrapped, their year with Claude, or their agent usage stats presented as a Wrapped.
+description: Builds a year-end "Wrapped" of someone's usage of Claude and AI agents (animated story page, shareable story posters, Instagram video) from git, Claude Code, Codex, T3 Code and claude.ai data. Use when someone asks for their AI Wrapped, Claude Wrapped, GPT Wrapped, Gemini Wrapped, their year with Claude, or their agent usage stats presented as a Wrapped.
 ---
 
 # AI Wrapped
@@ -20,9 +20,10 @@ pass `fr` when the user writes French, `en` otherwise (the default). Keep the sa
   Show numbers only: tokens, sessions, commits, lines, hours, streaks, projects, models.
 - **No brand logos** (Anthropic, Spotify, tool vendors). The page is a personal recap, not an imitation
   of an official product.
-- **Never infer Claude's share from commits.** `Co-authored-by: Claude` trailers depend on projects,
-  settings and employer rules, and they changed during the year. Claude's involvement is measured with
-  usage (tokens, sessions, logs), never with those trailers.
+- **Never infer an assistant's share from commits.** `Co-authored-by: Claude` (or Codex, Copilot...) trailers
+  depend on projects, settings and employer rules, and they changed during the year. An assistant's involvement
+  is measured with usage (tokens, sessions, logs), never with those trailers. They only pick the title when git
+  is the only source.
 - **Repository names appear on the page.** Before generating anything, show the list of repositories
   and projects to the user and offer to exclude or rename client or internal ones
   (`--exclude`, `--group` with a single member renames, `--desc` adds a one-line description).
@@ -67,7 +68,9 @@ intermediate file there (git.json, usage files, stats.json, estimate.json) and t
    write `estimate.json`. Its details stay in the chat.
 3. Show the repository and project list, apply exclusions and renames.
 4. The chosen outputs: `ai-wrapped:html` always builds the page (posters and video are rendered from it),
-   then `ai-wrapped:stories` and `ai-wrapped:video` if requested.
+   then `ai-wrapped:stories` and `ai-wrapped:video` if requested. `ai-wrapped:html` proposes the title ("Claude
+   Wrapped", "GPT Wrapped", "AI Wrapped"...) and the assistant named in sentences, picked from the data mix,
+   and lets the user change them.
 5. Deliver as the Deliver section of `ai-wrapped:html` says: absolute paths under `out/`; offer to open
    them when Claude Code runs on the user's computer, give the `scp` command to run on their computer when
    it runs on a remote one; offer an artifact (page, posters, video) only if the tool exists, after asking

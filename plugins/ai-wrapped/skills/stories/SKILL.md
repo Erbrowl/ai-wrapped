@@ -22,7 +22,7 @@ They follow the images year-end Wrapped recaps generate when you tap "Share" (no
 story): one text color per image, a title that speaks to the person like the rest of the Wrapped, and a
 short knowing line when it fits (by token level, favorite hour, #1 tool...), a grainy background with an
 organic thermal blot, a big number with a halo, a round badge with the person's initial and
-"CLAUDE WRAPPED 2026" in the footer.
+the title in capitals ("CLAUDE WRAPPED 2026", "AI WRAPPED 2026"...) in the footer.
 
 Posters (ids):
 
