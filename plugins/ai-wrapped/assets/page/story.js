@@ -9,8 +9,8 @@ const peakH=PF.peak_hour??null,CHR=PF.chrono??(peakH<5?0:peakH<8?1:peakH<12?2:pe
 const ARC=PF.archetype,ST=ARC||G?.persona;
 
 /* échelle absolue des tokens sur l'année : du simple curieux à l'usage intensif sur abonnement Max */
-const LV=S.lvl(esc(AI));
-const LVL=[[0,"#9d97ff"],[1e7,"#5fe0e6"],[1e8,"#c6f04d"],[5e8,"#f6735f"],[1e9,"#9d97ff"],[3e9,"#5fe0e6"],[1e10,"#c6f04d"],[2e10,"#f6735f"],[5e10,"#9d97ff"]].map(([v,c],i)=>[v,LV[i][0],c,LV[i][1]]);
+const LVS=S.lvl(esc(AI));
+const LVL=[[0,"#9d97ff"],[1e7,"#5fe0e6"],[1e8,"#c6f04d"],[5e8,"#f6735f"],[1e9,"#9d97ff"],[3e9,"#5fe0e6"],[1e10,"#c6f04d"],[2e10,"#f6735f"],[5e10,"#9d97ff"]].map(([v,c],i)=>[v,LVS[i][0],c,LVS[i][1]]);
 const TOOLF=S.tools;
 const lvlOf=v=>{let q=LVL[0];for(const z of LVL)if(v>=z[0])q=z;return q};
 const barsH=(arr,peak,cls="")=>{const m=Math.max(...arr)||1;return `<div class="bars ${cls}" aria-hidden="true">${arr.map((v,j)=>`<i class="${j===peak?"hot":""}" style="height:${Math.max(2,v/m*100).toFixed(1)}%;--j:${j}"></i>`).join("")}</div>`};
