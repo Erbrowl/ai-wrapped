@@ -1,0 +1,103 @@
+# AI Wrapped
+
+[English](README.md) | Français
+
+Ton année avec Claude et tes agents IA, façon Wrapped de fin d'année : tokens, prompts, séances de nuit, projets préférés… en story animée, en posters à partager et en vidéo prête pour Instagram.
+
+<p align="center"><img src="docs/demo.gif" width="300" alt="Le compteur de tokens qui s'emballe, puis l'heure préférée"></p>
+
+<p align="center">
+<img src="docs/tokens.jpg" width="180" alt="Poster des tokens de l'année">
+<img src="docs/anneaux.jpg" width="180" alt="Poster de la séance record">
+<img src="docs/minuit.jpg" width="180" alt="Poster de l'heure préférée">
+<img src="docs/recap.jpg" width="180" alt="Poster du récap">
+</p>
+
+<sub>Démo générée avec un profil fictif, ici en anglais ; la story existe aussi en français.</sub>
+
+## Ce que tu obtiens
+
+- **Une story animée** (une page HTML) : une quarantaine de cartes qui défilent toutes seules, avec un compteur de tokens à 9 paliers (de « Hello, world » à « Singularité »), un compte à rebours de tes projets, un booster de cartes à collectionner pour tes modèles et ton « statut de dev ».
+- **Des posters à partager** en 1080×1920 : tokens, séance record, heure préférée, statut, espace de dev, et des équivalents absurdes (tes tokens en « fois Les Misérables », ton code imprimé en centimètres de papier…).
+- **Une vidéo d'environ 55 s** en 1080×1920, sous la limite d'une story Instagram, avec une barre de progression façon stories et des transitions de swipe. Ajoute la musique dans Instagram.
+
+La page, les posters et la vidéo existent en anglais et en français : écris en français à Claude et il génère la version française.
+
+## Installation
+
+Dans Claude Code :
+
+```
+/plugin marketplace add Erbrowl/ai-wrapped
+/plugin install ai-wrapped@ai-wrapped
+```
+
+Puis demande simplement : « Fais-moi mon AI Wrapped », ou lance `/ai-wrapped`.
+
+## Les skills
+
+| Skill | Rôle |
+|---|---|
+| `/ai-wrapped` | Point d'entrée : demande ce qui manque, crée un dossier de travail, puis enchaîne les autres |
+| `/ai-wrapped:collect` | Réunit toutes les sources ci-dessous dans le dossier de travail, sans double comptage |
+| `/ai-wrapped:estimate` | Total mesuré ou extrapolé ; demande tes abonnements passés si les journaux ne couvrent pas l'année |
+| `/ai-wrapped:html` | Calcule les stats et construit la page de la story |
+| `/ai-wrapped:stories` | Exporte les posters |
+| `/ai-wrapped:video` | Filme la vidéo |
+
+## D'où viennent les chiffres
+
+Claude collecte tout en local :
+
+| Source | Ce qui en sort |
+|---|---|
+| Tes dépôts git | commits, lignes, heures, séries, projets préférés |
+| Les journaux de Claude Code (`~/.claude/projects`) | tokens, modèles, sessions, prompts, outils |
+| Les journaux de Codex (`~/.codex/sessions`) | tokens, sessions, prompts |
+| T3 Code (**bêta** : lit le schéma interne de T3, peut casser à une mise à jour) | fils, prompts, actions des agents, heures de runs, tokens |
+| claude.ai / l'app Claude, par un export de données | conversations et messages (pas de tokens) |
+| [ccusage](https://github.com/ryoppippi/ccusage) (facultatif) | tokens, modèles, coût au prix de l'API |
+| Des tableaux de bord recopiés à la main | totaux sur une période plus longue |
+
+Pour les mois sans journaux, le skill `estimate` peut extrapoler à partir de l'abonnement que tu avais alors. La méthode, la fourchette et un indice de confiance te sont expliqués dans la conversation ; la story n'affiche qu'un total.
+
+Astuce : Claude Code efface ses journaux après 30 jours par défaut. Pour garder ton historique jusqu'au prochain Wrapped, ajoute `"cleanupPeriodDays": 3650` à ton `~/.claude/settings.json`.
+
+## Confidentialité
+
+Rien ne quitte ta machine : les scripts lisent tes fichiers en local et la page générée est un fichier HTML autonome. Ils comptent des messages, des outils et des horaires ; le contenu de tes conversations, prompts et commits n'est pas analysé. Tu choisis les dépôts à inclure, à exclure ou à renommer avant de partager quoi que ce soit.
+
+## Prérequis
+
+- Python 3.10 ou plus (bibliothèque standard seulement)
+- Pour les posters et la vidéo : [Playwright](https://playwright.dev/python/) (`pip install playwright && playwright install chromium`) et, pour la vidéo, [ffmpeg](https://ffmpeg.org/)
+
+## Lancer les scripts à la main
+
+Tout est dans `plugins/ai-wrapped/scripts`. Claude les enchaîne pour toi, mais tu peux aussi les lancer toi-même :
+
+```
+S=plugins/ai-wrapped/scripts
+python3 $S/collect_git.py --root ~/code --author "ton@email" --year 2026 --out git.json
+python3 $S/claude_logs_stats.py --out logs.json --usage-out usage-claude.json
+python3 $S/compute_stats.py --name "Alex" --year 2026 --lang fr --git git.json --usage usage-claude.json --logs logs.json --out stats.json
+python3 $S/estimate.py stats.json --plans plans.json --lang fr --out estimate.json
+python3 $S/compute_stats.py --name "Alex" --year 2026 --lang fr --git git.json --usage usage-claude.json --logs logs.json --estimate estimate.json --out stats.json
+python3 $S/build_wrapped.py stats.json wrapped.html
+python3 $S/render_share.py wrapped.html images/
+python3 $S/render_reel.py wrapped.html wrapped-story.mp4
+```
+
+Pour essayer sans tes données, depuis la racine du dépôt :
+
+```
+python3 plugins/ai-wrapped/scripts/build_wrapped.py examples/demo-stats.fr.json demo-fr.html
+```
+
+## Avertissement
+
+Projet perso et non officiel, sans lien avec Anthropic ni avec Spotify. « Claude » est une marque d'Anthropic. Les estimations de tokens et de coût sont des ordres de grandeur.
+
+## Licence
+
+MIT

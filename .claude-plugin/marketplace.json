@@ -1,6 +1,6 @@
 {
   "name": "ai-wrapped",
-  "description": "Ton année avec Claude et tes agents IA, façon Wrapped de fin d'année",
+  "description": "Your year with Claude and your AI agents, year-end Wrapped style",
   "owner": {
     "name": "Erbrowl"
   },
@@ -8,7 +8,7 @@
     {
       "name": "ai-wrapped",
       "source": "./plugins/ai-wrapped",
-      "description": "Story animée, posters à partager et vidéo pour Instagram, à partir de git, ccusage, T3 Code et des journaux Claude Code"
+      "description": "Animated story, shareable posters and an Instagram video, in English or French, from git, Claude Code, Codex, T3 Code and claude.ai data"
     }
   ]
 }
