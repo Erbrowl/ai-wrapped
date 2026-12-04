@@ -17,8 +17,11 @@ codex_logs_stats.py --usage-out. All usage sources are summed: never pass two so
 --lang sets the language of the page, the posters and the dates written here (en by default).
 --logs with --t3: the logs only replace T3's generic tool categories with real tool names; their prompts and
 sessions are never added to T3's (T3 already counts them).
+--title and --ai override the title ("Claude Wrapped") and the assistant named in sentences ("Claude"). Absent, they
+come from the data: one provider at 80% or more of the tokens (else prompts, else AI co-authors of commits) names
+them, otherwise "AI Wrapped" with generic wording (ai null).
 """
-import argparse, collections, datetime as dt, json, re
+import argparse, collections, datetime as dt, json, os, re, tempfile
 
 MONTHS = {"fr": ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
           "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
@@ -45,11 +48,53 @@ PERSONA = {
 }
 AGENTS = {"claude": "Claude Code", "codex": "Codex", "antigravity": "Antigravity", "gemini": "Gemini CLI",
           "opencode": "OpenCode", "amp": "Amp", "cursor": "Cursor"}
+AGENT_PROVIDER = {"claude": "anthropic", "codex": "openai", "gemini": "google", "antigravity": "google"}
+# Auto title per provider at 80% or more of the usage. OpenAI usage only comes from Codex for now.
+BRAND = {"anthropic": ("Claude Wrapped", "Claude"), "openai": ("GPT Wrapped", "Codex"), "google": ("Gemini Wrapped", "Gemini")}
+AI = "Claude"
 TYPES = ["feat", "fix", "docs", "test", "refactor", "chore", "build", "ci", "perf", "style", "adr"]
+
+
+def model_provider(m):
+    m = m.lower()
+    if re.search(r"claude|anthropic|opus|sonnet|haiku", m):
+        return "anthropic"
+    if re.search(r"gpt|codex|openai|^o\d", m):
+        return "openai"
+    return "google" if "gemini" in m else "other"
+
+
+def coauthor_provider(name):
+    """AI provider of a commit author or co-author name ("Claude Opus 4.5", "copilot-swe-agent[bot]", "Alex (aider)"),
+    None for a person. Jules and Devin only as bot names: both are also first names."""
+    n = name.lower().strip()
+    if re.search(r"claude|anthropic", n):
+        return "anthropic"
+    if re.search(r"codex|openai|chatgpt", n):
+        return "openai"
+    if re.search(r"gemini|google-labs-jules", n) or re.fullmatch(r"jules(\[bot\])?", n):
+        return "google"
+    if re.search(r"copilot|cursor|opencode", n) or re.match(r"aider\b", n) or n.endswith("(aider)") \
+            or re.fullmatch(r"devin( ai|-ai-integration(\[bot\])?)", n):
+        return "other"
+    return None
+
+
+def brand(shares):
+    """{provider: weight} -> (title, assistant name or None): a provider at 80% or more names the Wrapped."""
+    tot = sum(shares.values())
+    if tot:
+        p, v = max(shares.items(), key=lambda kv: kv[1])
+        if v / tot >= .8 and p in BRAND:
+            return BRAND[p]
+    return "AI Wrapped", None
 
 
 def pretty_model(m):
     m = re.sub(r"\(.*?\)", "", m).strip()
+    m = re.sub(r"-\d{4}-\d{2}-\d{2}$", "", m)
+    if re.fullmatch(r"o\d[\w.-]*", m, flags=re.I):
+        return m.lower()
     m = re.sub(r"^claude[- ]", "", m, flags=re.I)
     parts = re.split(r"[- ]", m)
     out = []
@@ -66,7 +111,7 @@ def pretty_model(m):
             words.append(w)
         else:
             words.append(w[:1].upper() + w[1:])
-    name = " ".join(words)
+    name = re.sub(r"^GPT (\d)", r"GPT-\1", " ".join(words))
     return re.sub(r"(\d{8})$", "", name).strip()
 
 
@@ -108,7 +153,7 @@ ARCHETYPE = {
            "autopilot": ("The autopilot", "{pp} actions per prompt on average. One sentence from you, an afternoon of work for them."),
            "terminal": ("The terminal native", "{term}% of the actions are shell commands. The terminal is still your best friend."),
            "writer": ("The writer", "{edit}% of the actions are file edits. Writes more than it talks."),
-           "talker": ("The conversationalist", "Fewer actions, more conversation. You think it through with Claude first."),
+           "talker": ("The conversationalist", "Fewer actions, more conversation. You think it through with {ai} first."),
            "loyalist": ("The loyalist", "{top}% of your tokens on {model}. Loyal to the post."),
            "taster": ("The model taster", "{n} models tried, none above {top}%. You like to compare."),
            "allrounder": ("The all-rounder", "Commands, edits, searches, a bit of everything. And it works.")},
@@ -118,7 +163,7 @@ ARCHETYPE = {
            "autopilot": ("Le pilote automatique", "{pp} actions par prompt en moyenne. Une phrase de toi, un après-midi de travail pour eux."),
            "terminal": ("L'enfant du terminal", "{term} % des actions sont des commandes. Le terminal reste ton meilleur ami."),
            "writer": ("La plume", "{edit} % des actions modifient des fichiers. Ça écrit plus que ça ne parle."),
-           "talker": ("Le causeur", "Moins d'actions, plus de discussion. Tu réfléchis avec Claude d'abord."),
+           "talker": ("Le causeur", "Moins d'actions, plus de discussion. Tu réfléchis avec {ai} d'abord."),
            "loyalist": ("Le fidèle", "{top} % de tes tokens sur {model}. Fidèle au poste."),
            "taster": ("Le dégustateur", "{n} modèles essayés, aucun au-dessus de {top} %. Tu aimes comparer."),
            "allrounder": ("Le couteau suisse", "Commandes, modifications, recherches, un peu de tout. Et ça marche.")},
@@ -181,7 +226,8 @@ def archetype(kinds=None, calls=0, prompts=0, per_prompt=None, models=(), tokens
     pc = lambda x: round(x * 100)
     return {"id": a, "title": t, "text": txt.format(sub=num(kinds.get("sub", 0)), mcp=pc(sh("mcp")), web=num(kinds.get("web", 0)),
                                                     pp=round(per_prompt or 0), term=pc(sh("term")), edit=pc(sh("edit")),
-                                                    top=pc(top), model=models[0][0] if models else "", n=model_count)}
+                                                    top=pc(top), model=models[0][0] if models else "", n=model_count,
+                                                    ai=AI or {"en": "your AI", "fr": "ton IA"}[LANG])}
 
 
 def chrono(h):
@@ -326,15 +372,20 @@ def git_stats(commits, year, groups, descs, exclude):
     top_day = max(days.values())
     busiest = [x for x in ds if days[x] == top_day]
     proj = collections.Counter(c["proj"] for c in cs)
-    claude = [c for c in cs if any("claude" in x.lower() for x in c["coauthors"]) or c["author"].lower() == "claude"]
+    # commits written with an AI: an AI co-author, or an AI as the author (a one-word name, a bot, aider);
+    # "Claude Martin" as the author is a person
+    claude, cmod, provs = [], collections.Counter(), collections.Counter()
+    for c in cs:
+        co = [x for x in c.get("coauthors", []) if coauthor_provider(x)]
+        a = c["author"].strip()
+        ai_author = coauthor_provider(a) and (" " not in a or re.search(r"\[bot\]$|\(aider\)$", a, re.I))
+        if co or ai_author:
+            claude.append(c)
+            provs[coauthor_provider(a if ai_author else co[0])] += 1
+            cmod.update(pretty_model(x) for x in co)
     cm = collections.Counter(c["t"].strftime("%Y-%m") for c in claude)
     allm = sorted({c["t"].strftime("%Y-%m") for c in cs})
     months = [[MONTHS[LANG][int(m[5:]) - 1].capitalize(), cm.get(m, 0)] for m in allm][-8:] if claude else []
-    cmod = collections.Counter()
-    for c in claude:
-        for x in c["coauthors"]:
-            if "claude" in x.lower():
-                cmod[pretty_model(x)] += 1
     first = cs[0]
     p = persona(types, night / len(cs), len(claude) / len(cs), len(cs))
     grid_start = ds[0] - dt.timedelta(days=ds[0].weekday())
@@ -355,14 +406,14 @@ def git_stats(commits, year, groups, descs, exclude):
         "types": dict(types), "persona": {"title": p[0], "text": p[1]},
         "projects": [{"name": n, "commits": v, "desc": descs.get(n, "")} for n, v in proj.most_common(9)],
         "claude": {"commits": len(claude), "months": months,
-                   "models": [{"name": n, "commits": v} for n, v in cmod.most_common(5)]},
+                   "models": [{"name": n, "commits": v} for n, v in cmod.most_common(5)], "providers": dict(provs)},
         "grid": grid[-182:],
     }
 
 
 def ccusage_raw(files):
     raw = {"by_day": collections.Counter(), "by_model": collections.Counter(), "output": 0, "cache_read": 0,
-           "cost": 0.0, "agents": set(), "sessions": 0}
+           "cost": 0.0, "agents": set(), "sessions": 0, "providers": collections.Counter()}
     for f in files:
         data = json.load(open(f))
         rows = data.get("daily", data if isinstance(data, list) else [])
@@ -370,10 +421,14 @@ def ccusage_raw(files):
             d = x.get("period") or x.get("date")
             if not d:
                 continue
-            for a in (x.get("metadata") or {}).get("agents", []):
+            ags = (x.get("metadata") or {}).get("agents", [])
+            for a in ags:
                 raw["agents"].add(AGENTS.get(a, a.capitalize()))
+            # one agent on the row names the provider; otherwise (plain ccusage, mixed rows) the model does
+            agent_p = AGENT_PROVIDER.get(ags[0], "other") if len(ags) == 1 else None
             bks = x.get("modelBreakdowns") or []
             if not bks:
+                raw["providers"][agent_p or "other"] += x.get("totalTokens", 0)
                 raw["by_day"][d] += x.get("totalTokens", 0)
                 raw["output"] += x.get("outputTokens", 0); raw["cache_read"] += x.get("cacheReadTokens", 0)
                 raw["cost"] += x.get("totalCost", x.get("costUSD", 0)) or 0
@@ -382,6 +437,7 @@ def ccusage_raw(files):
                 t = sum(b.get(k, 0) or 0 for k in ("inputTokens", "outputTokens", "cacheReadTokens", "cacheCreationTokens"))
                 raw["by_day"][d] += t
                 raw["by_model"][b.get("modelName", "?")] += t
+                raw["providers"][agent_p or model_provider(b.get("modelName", "?"))] += t
                 raw["output"] += b.get("outputTokens", 0) or 0
                 raw["cache_read"] += b.get("cacheReadTokens", 0) or 0
                 raw["cost"] += b.get("cost", b.get("costUSD", 0)) or 0
@@ -391,7 +447,9 @@ def ccusage_raw(files):
 def t3_usage_raw(u):
     return {"by_day": collections.Counter(u.get("by_day") or {}), "by_model": collections.Counter(u.get("by_model") or {}),
             "output": u.get("output_tokens") or 0, "cache_read": u.get("cache_read_tokens") or 0, "cost": 0.0,
-            "agents": set(), "sessions": u.get("sessions") or 0, "total": u.get("total_tokens") or 0}
+            "agents": set(), "sessions": u.get("sessions") or 0, "total": u.get("total_tokens") or 0,
+            "providers": sum((collections.Counter({model_provider(m): v}) for m, v in (u.get("by_model") or {}).items()),
+                             collections.Counter())}
 
 
 def finalize_usage(raws):
@@ -534,6 +592,19 @@ def t3_stats(d):
     }
 
 
+def choose_brand(raws, logs, chat, git):
+    """Title and assistant name from the data mix: tokens per provider, else prompts, else AI co-authors in git.
+    logs: the --logs files; codex_logs_stats.py writes no "replies", claude_logs_stats.py does."""
+    shares = sum((r["providers"] for r in raws), collections.Counter())
+    if not sum(shares.values()):
+        for x in logs:
+            shares["anthropic" if "replies" in x else "openai"] += x.get("prompts") or 0
+        shares["anthropic"] += (chat or {}).get("human_messages") or 0
+    if not sum(shares.values()):
+        shares = collections.Counter(((git or {}).get("claude") or {}).get("providers") or {})
+    return brand(shares)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name")
@@ -550,6 +621,10 @@ def main():
     ap.add_argument("--chat", help="chat-stats.json from claude_export_stats.py (claude.ai conversations, no tokens)")
     ap.add_argument("--lang", choices=["en", "fr"], default="en")
     ap.add_argument("--first-chat", help='"YYYY-MM-DD|title of the first conversation of the year"')
+    ap.add_argument("--title", help='title of the Wrapped, 40 characters at most ("Claude Wrapped", "AI Wrapped"...); '
+                                    "chosen from the usage mix when absent")
+    ap.add_argument("--ai", help='assistant named in sentences, 20 characters at most ("Claude", "Codex"); "" for generic '
+                                 "wording; chosen from the usage mix when absent")
     ap.add_argument("--out", default="stats.json")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
@@ -557,7 +632,11 @@ def main():
         return selftest()
     if not a.name:
         ap.error("--name is required")
-    global LANG
+    if a.title is not None and not 0 < len(a.title.strip()) <= 40:
+        ap.error("--title takes 1 to 40 characters")
+    if a.ai is not None and len(a.ai.strip()) > 20:
+        ap.error("--ai takes 20 characters at most")
+    global LANG, AI
     LANG = a.lang
     groups = {g.split("=", 1)[0].strip(): [x.strip() for x in g.split("=", 1)[1].split(",")] for g in a.group}
     descs = {g.split("=", 1)[0].strip(): g.split("=", 1)[1].strip() for g in a.desc}
@@ -619,6 +698,12 @@ def main():
         d, t = a.first_chat.split("|", 1)
         st["first_chat"] = {"date": fmt_date(dt.date.fromisoformat(d.strip())), "iso": d.strip(), "title": t.strip()}
     logs_tools = sum((collections.Counter(json.load(open(f)).get("tools") or {}) for f in a.logs), collections.Counter())
+    st["title"], st["ai"] = choose_brand(raws, [json.load(open(f)) for f in a.logs], c, st.get("git"))
+    if a.title is not None:
+        st["title"] = a.title.strip()
+    if a.ai is not None:
+        st["ai"] = a.ai.strip() or None
+    AI = st["ai"]
     st["profile"] = profile(st, merged, logs_tools, c)
     json.dump(st, open(a.out, "w"), ensure_ascii=False, indent=1)
     print(json.dumps({k: (v if not isinstance(v, dict) else {kk: vv for kk, vv in v.items() if kk not in ("grid", "hours", "daily", "by_day", "types", "week", "months")}) for k, v in st.items()}, ensure_ascii=False, indent=1))
@@ -671,7 +756,57 @@ def selftest():
     assert trajectory(M(1, 1, 1, 9, 1, 1))["kind"] == "peak"
     assert trajectory(M(1, 1, 1, 1, 1, 1, 9, 1, 1))["kind"] == "summer"
     assert trajectory(M(1, 1, 1, 1, 1, 1, 1, 1, 9))["kind"] == "rise", "a last-month jump is a rise, not a peak"
+    brand_selftest()
     print("selftest ok")
+
+
+def brand_selftest():
+    global AI, LANG
+    pm = {"gpt-5-codex": "GPT-5 Codex", "gpt-5.1": "GPT-5.1", "gpt-4o-2024-08-06": "GPT-4o", "o3": "o3", "o4-mini": "o4-mini",
+          "gemini-2.5-pro": "Gemini 2.5 Pro", "claude-opus-4-1": "Opus 4.1", "claude-haiku-4-5": "Haiku 4.5",
+          "claude-3-5-sonnet-20241022": "3.5 Sonnet", "Claude Opus 4.5": "Opus 4.5"}
+    for k, v in pm.items():
+        assert pretty_model(k) == v, (k, pretty_model(k))
+    co = {"Claude": "anthropic", "Claude Opus 4.5": "anthropic", "Codex": "openai", "ChatGPT": "openai", "Copilot": "other",
+          "copilot-swe-agent[bot]": "other", "google-labs-jules[bot]": "google", "Jules": "google", "Gemini": "google",
+          "Cursor Agent": "other", "Alex (aider)": "other", "aider (gpt-4o)": "other", "Devin AI": "other",
+          "devin-ai-integration[bot]": "other", "opencode": "other", "Jules Martin": None, "Devin Smith": None, "Alex": None}
+    for k, v in co.items():
+        assert coauthor_provider(k) == v, (k, coauthor_provider(k))
+    raw = lambda **p: {"providers": collections.Counter(p)}
+    cb = lambda raws=(), logs=(), chat=None, git=None: choose_brand(list(raws), list(logs), chat, git)
+    assert cb([raw(anthropic=900, openai=100)]) == ("Claude Wrapped", "Claude")
+    assert cb([raw(openai=1000)]) == ("GPT Wrapped", "Codex")
+    assert cb([raw(google=85, anthropic=15)]) == ("Gemini Wrapped", "Gemini")
+    assert cb([raw(anthropic=500), raw(openai=500)]) == ("AI Wrapped", None), "a 50/50 mix is generic"
+    assert cb([raw(other=900, anthropic=100)]) == ("AI Wrapped", None), "Cursor or OpenCode name no brand"
+    assert cb([raw(anthropic=10)], logs=[{"prompts": 999}]) == ("Claude Wrapped", "Claude"), "tokens first"
+    assert cb(logs=[{"prompts": 50}], chat={"human_messages": 10}) == ("GPT Wrapped", "Codex"), "codex logs have no replies"
+    assert cb(logs=[{"prompts": 50, "replies": 60}, {"prompts": 50}]) == ("AI Wrapped", None)
+    assert cb(chat={"human_messages": 300}) == ("Claude Wrapped", "Claude"), "claude.ai alone"
+    assert cb() == ("AI Wrapped", None), "no data"
+    g = lambda **p: {"claude": {"providers": p}}
+    assert cb(git=g(openai=9, other=1)) == ("GPT Wrapped", "Codex"), "git only: co-authors decide"
+    assert cb(git=g(anthropic=5, other=5)) == ("AI Wrapped", None)
+    assert cb([raw(anthropic=100)], git=g(openai=50)) == ("Claude Wrapped", "Claude"), "co-authors only without usage"
+    rows = [{"date": "2026-03-02", "modelBreakdowns": [{"modelName": "gpt-5-codex", "inputTokens": 80}], "metadata": {"agents": ["codex"]}},
+            {"date": "2026-03-03", "modelBreakdowns": [{"modelName": "claude-opus-4-5", "inputTokens": 15}]},
+            {"date": "2026-03-04", "totalTokens": 5, "metadata": {"agents": ["opencode"]}}]
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, "u.json")
+        json.dump({"daily": rows}, open(f, "w"))
+        assert ccusage_raw([f])["providers"] == {"openai": 80, "anthropic": 15, "other": 5}
+    assert t3_usage_raw({"by_model": {"claude-opus-4-5": 7, "gpt-5": 3}})["providers"] == {"anthropic": 7, "openai": 3}
+    LANG = "en"
+    commits = [{"repo": "r", "date": f"2026-03-0{i + 1}T10:00:00+01:00", "author": au, "subject": "feat: x", "coauthors": co}
+               for i, (au, co) in enumerate([("Alex", ["Codex"]), ("Alex", ["Claude Opus 4.5"]), ("copilot-swe-agent[bot]", []),
+                                             ("Claude Martin", []), ("Alex", ["Jules Martin"]), ("Alex (aider)", [])])]
+    gc = git_stats(commits, 2026, {}, {}, set())["claude"]
+    assert gc["commits"] == 4 and gc["providers"] == {"openai": 1, "anthropic": 1, "other": 2}, gc
+    for LANG in ("en", "fr"):
+        for AI, want in (("Codex", "Codex"), (None, {"en": "your AI", "fr": "ton IA"}[LANG])):
+            assert want in archetype(chats=300)["text"], (LANG, AI)
+    AI = "Claude"
 
 
 if __name__ == "__main__":
