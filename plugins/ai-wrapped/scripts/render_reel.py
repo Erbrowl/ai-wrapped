@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Film the Wrapped as a 1080x1920 MP4 to post as an Instagram story ("people watching my Wrapped").
 
-Usage: python3 render_reel.py wrapped.html out.mp4 [scenes]
+Usage: python3 render_reel.py wrapped.html out.mp4 [scenes] [--max-mb 15]
   scenes: comma-separated card_id:seconds (default: the REEL list below, the funniest and most
   telling cards, under the 60 s limit of an Instagram story). Missing cards are skipped.
+  --max-mb: re-encode at a higher CRF until the file fits (an Artifact takes binary files up to 15 MB).
+  The size is printed at the end.
 Needs Playwright (pip install playwright && playwright install chromium) and ffmpeg.
 
 The whole sequence is filmed in one go inside the page: a segmented progress bar at the top
@@ -73,7 +75,27 @@ async def record(html, out, scenes=REEL, setup=None, chrome=None):
         await b.close()
     print(out)
 
+def shrink(path, max_mb):
+    """Re-encode from the first render, a little harder each time, until the file is at most max_mb (10^6 bytes)."""
+    src = path[:-4] + ".full.mp4"
+    os.replace(path, src)
+    for crf in (23, 26, 29, 32, 35):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
+                        "-pix_fmt", "yuv420p", "-movflags", "+faststart", path], check=True)
+        if os.path.getsize(path) <= max_mb * 1e6:
+            break
+    os.remove(src)
+
+
 if __name__ == "__main__":
-    if len(sys.argv) < 3 or not sys.argv[2].endswith(".mp4"):
+    args, max_mb = sys.argv[1:], None
+    if "--max-mb" in args:
+        i = args.index("--max-mb")
+        max_mb = float(args[i + 1]); del args[i:i + 2]
+    if len(args) < 2 or not args[1].endswith(".mp4"):
         sys.exit(__doc__)
-    asyncio.run(record(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else REEL))
+    asyncio.run(record(args[0], args[1], args[2] if len(args) > 2 else REEL))
+    if max_mb and os.path.getsize(args[1]) > max_mb * 1e6:
+        shrink(args[1], max_mb)
+    mb = os.path.getsize(args[1]) / 1e6
+    print(f"{args[1]}: {mb:.1f} MB" + (f", still over {max_mb:g} MB" if max_mb and mb > max_mb else ""))

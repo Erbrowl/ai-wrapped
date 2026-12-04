@@ -9,9 +9,14 @@ Talk to the user in their language. The video takes its language from the page, 
 right `--lang` first (`ai-wrapped:html`).
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/render_reel.py wrapped.html wrapped-story.mp4
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/render_reel.py wrapped.html wrapped-story.mp4 "intro:2.5,tokens:6,minuit:3,fin:2.5"
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/render_reel.py out/wrapped.html out/wrapped-story.mp4
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/render_reel.py out/wrapped.html out/wrapped-story.mp4 "intro:2.5,tokens:6,minuit:3,fin:2.5"
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/render_reel.py out/wrapped.html out/wrapped-story.mp4 --max-mb 15
 ```
+
+Run it from the work directory. It prints the file size at the end. `--max-mb 15` re-encodes at a higher
+compression until the video fits under 15 MB, the limit of a binary file in an artifact: use it before
+publishing the video with the page. Deliver it as the Deliver section of `ai-wrapped:html` says.
 
 Needs Playwright (`pip install playwright && playwright install chromium`, or `uvx --with playwright
 python ...`) and ffmpeg. Allow a few minutes: run it in the background on a slow machine.
