@@ -104,12 +104,13 @@ h2.portal-t{font-size:5.4cqw}
 .recap{width:84cqw;padding:5cqw;border-radius:3cqw;background:#262626;text-align:left;display:grid;gap:3.6cqw;box-shadow:0 6cqw 16cqw rgba(0,0,0,.5)}
 .recap .art{padding:1.4cqw;border-radius:1.6cqw;background:linear-gradient(120deg,#ff8fd8,#5fe0e6 35%,#c6f04d 60%,#9d97ff 85%,#ff8fd8)}
 .recap .art svg{display:block;width:100%;aspect-ratio:2.1;border-radius:.8cqw}
-.recap .two{display:grid;grid-template-columns:1fr 1fr;gap:3.4cqw 3cqw}
+.recap .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3.4cqw 3cqw}
 .recap h4{margin:0 0 1cqw;font-size:2.8cqw;font-weight:600;color:rgba(255,255,255,.7)}
 .recap ol{margin:0;padding:0;list-style:none;font-family:Anybody,sans-serif;font-weight:700;font-stretch:105%;font-size:3.5cqw;line-height:1.38}
 .recap ol span{color:rgba(255,255,255,.6);margin-right:1.2cqw}
+.recap ol li,.xg ol li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .recap .k{font-family:Anybody,sans-serif;font-weight:900;font-stretch:125%;font-size:6.4cqw;line-height:1.05;color:var(--cor);white-space:nowrap;overflow:hidden}
-.recap .kw{font-size:4.6cqw;white-space:normal}
+.recap .kw{font-size:4.6cqw;line-height:1.28;white-space:normal}
 .recap .ft{display:flex;justify-content:space-between;align-items:baseline;font-family:Anybody,sans-serif;font-weight:800;font-stretch:120%;font-size:2.6cqw;color:var(--cor)}
 .recap .ft span+span{font-family:"Hanken Grotesk",sans-serif;font-weight:600;color:rgba(255,255,255,.55)}
 /* habillage de la story */
@@ -189,12 +190,13 @@ h2.portal-t{font-size:5.4cqw}
 .xr .img.objs{position:relative;background:radial-gradient(circle at 50% 46%,#7a5cff 0,#4a32b8 45%,#21184f 100%)}
 .xr .img.objs .obj{animation:none}
 .xr .img.objs b{position:absolute;left:0;right:0;bottom:4cqw;text-align:center;font-family:Anybody,sans-serif;font-weight:900;font-stretch:140%;font-size:9cqw;color:#fff;text-shadow:0 1cqw 4cqw rgba(0,0,0,.45)}
-.xg{display:grid;grid-template-columns:1fr 1fr;gap:0 4cqw;margin-top:auto}
-.xg h4{margin:0 0 2cqw;font-weight:400;font-size:3.4cqw}
+.xg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 4cqw;margin-top:auto}
+.xg h4{margin:0 0 2cqw;font-weight:600;font-size:3.4cqw}
 .xg ol{margin:0 0 7cqw;padding:0;list-style:none;font-weight:700;font-size:4.2cqw;line-height:1.45}
 .xg ol span{margin-right:2cqw}
-.xg .k{font-family:Anybody,sans-serif;font-weight:800;font-stretch:112%;font-size:7cqw;line-height:1.05;margin:0 0 2cqw;text-wrap:balance}
-.xg .k.kb{font-size:8.6cqw;white-space:nowrap}
+.xg .k{font-family:Anybody,sans-serif;font-weight:800;font-stretch:112%;font-size:7cqw;line-height:1.16;margin:0 0 2cqw;text-wrap:balance}
+.xg .k.kb,.coll~.xg .k{white-space:nowrap}
+.xg .k.kb{font-size:8.6cqw}
 .xg p{margin:0 0 7cqw;font-size:3.6cqw}
 .xg p b{font-weight:700}
 .coll{flex:none;position:relative;align-self:center;width:84cqw;height:78cqw}
@@ -333,7 +335,7 @@ const S={en:{
  xBooksS:"Victor Hugo had better watch out.",xWeeksT:"Your agents put in",xWeeksH:"full-time weeks",xWeeksS:"No coffee break, no meetings.",
  xPaperT:"If you printed your code",xPaperH:"stack of paper",xPaperS:"The trees thank you.",
  xLotrT:t=>`Your ${t} non‑stop is`,xLotrH:"the extended Lord of the Rings",xLotrS:"One prompt to rule them all.",
- tools:{"Commands":"The terminal is still your best friend.","Bash":"The terminal is still your best friend.","MCP tools":"Plugged into everything that moves.","WebSearch":"Always one question ahead.","Web searches":"Always one question ahead.","File edits":"Writes more than it talks.","Edit":"Writes more than it talks.","Read":"You read before you act, that’s rare.","Subagents":"You delegate like a boss.","Task":"You delegate like a boss."},
+ tools:{"Commands":"The terminal is still your best friend.","Bash":"The terminal is still your best friend.","MCP tools":"Plugged into everything that moves.","Web search":"Always one question ahead.","Web searches":"Always one question ahead.","Web fetch":"You check the docs before guessing.","File edits":"Writes more than it talks.","Edit":"Writes more than it talks.","Read":"You read before you act, that’s rare.","Subagents":"You delegate like a boss.","Task":"You delegate like a boss."},
  intro:n=>`${n}, get comfortable`
 },fr:{
  bn:n=>n>=2e9?" milliards":" milliard",mn:" millions",bU:" Md",mU:" M",kU:" k",
@@ -382,7 +384,7 @@ const S={en:{
  xBooksS:"Victor Hugo n’a qu’à bien se tenir.",xWeeksT:"Tes agents ont bossé",xWeeksH:"semaines à temps plein",xWeeksS:"Sans pause café ni réunion.",
  xPaperT:"Si tu imprimais ton code",xPaperH:"de papier empilé",xPaperS:"Les arbres te remercient.",
  xLotrT:t=>`Tes ${t} non&#8209;stop, c’est`,xLotrH:"le Seigneur des anneaux en version longue",xLotrS:"Un prompt pour les gouverner tous.",
- tools:{"Commandes":"Le terminal reste ton meilleur ami.","Bash":"Le terminal reste ton meilleur ami.","Outils MCP":"Branché sur tout ce qui bouge.","Recherches web":"Toujours une question d’avance.","WebSearch":"Toujours une question d’avance.","Modifications de fichiers":"Ça écrit plus que ça ne parle.","Edit":"Ça écrit plus que ça ne parle.","Lecture de fichiers":"Tu lis avant d’agir, c’est rare.","Read":"Tu lis avant d’agir, c’est rare.","Sous-agents":"Tu délègues comme un chef.","Task":"Tu délègues comme un chef."},
+ tools:{"Commandes":"Le terminal reste ton meilleur ami.","Bash":"Le terminal reste ton meilleur ami.","Outils MCP":"Branché sur tout ce qui bouge.","Recherches web":"Toujours une question d’avance.","Web search":"Toujours une question d’avance.","Web fetch":"Tu vérifies la doc avant de deviner.","Modifications de fichiers":"Ça écrit plus que ça ne parle.","Edit":"Ça écrit plus que ça ne parle.","Lecture de fichiers":"Tu lis avant d’agir, c’est rare.","Read":"Tu lis avant d’agir, c’est rare.","Sous-agents":"Tu délègues comme un chef.","Task":"Tu délègues comme un chef."},
  intro:n=>`${n}, installe&#8209;toi bien`
 }}[LG];
 document.documentElement.lang=LG;
@@ -596,7 +598,7 @@ const glow=(cv,v)=>{const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
 const cards=[...document.querySelectorAll(".card")];
 cards.forEach(c=>{if(c.dataset.g!=="none"){const cv=document.createElement("canvas");cv.className="glow";cv.setAttribute("aria-hidden","true");c.prepend(cv)}});
 const drawAll=()=>cards.forEach(c=>{const cv=c.querySelector(".glow");if(cv)glow(cv,c.dataset.g)});
-const FIT=".y26,.num,.t.tl,.holo h3,.holo .st b,.recap .k,.list strong,.lab";
+const FIT=".y26,.num,.t.tl,.holo h3,.holo .st b,.recap .k,.recap ol li,.list strong,.lab";
 const fitCard=c=>{const box=c.querySelector(".c");if(!box)return;box.style.zoom="";
  c.querySelectorAll(FIT).forEach(el=>{if(!("fs" in el.dataset))el.dataset.fs=el.style.fontSize||"";el.style.fontSize=el.dataset.fs;let fs=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&n<30){fs*=.94;el.style.fontSize=fs+"px";n++}});
  let z=1;while(box.scrollHeight>box.clientHeight+1&&z>.72){z-=.04;box.style.zoom=z}};
@@ -655,7 +657,7 @@ if(W0.first_chat){const d=fcDate();XP.debut={pal:"cor",spec:[{x:.5,y:.42,rx:.85,
 {const tl=T?.tools||W0.logs?.top_tools||[];if(tl.length>=3)XP.outils={pal:"lime",spec:[{x:.5,y:-.03,r:.18,w:.05,a:.75,sx:1.8},{x:.55,y:-.03,rx:.25,ry:.05,a:.6},{x:0,y:.9,rx:.07,ry:.45,a:.35},{x:1,y:1.8,rx:.2,ry:.12,a:.3}],html:`<div class="xb" style="justify-content:flex-start;padding-top:35cqw"><p class="xt">${S.xTools}</p><ol class="xlist">${tl.slice(0,5).map((t,i)=>`<li><span>${i+1}</span><strong style="font-size:${[6.6,6,5.6,5.2,4.8][i]}cqw">${esc(t.name)}</strong></li>`).join("")}</ol>${TOOLF[tl[0].name]?`<p class="xs" style="margin-top:7cqw">${TOOLF[tl[0].name]}</p>`:""}</div>`}}
 if(G)XP.statut={pal:"lav",spec:[{x:.9,y:.05,rx:.4,ry:.25,a:.4},{x:.1,y:1.75,rx:.6,ry:.2,a:.45}],html:`<div class="xb" style="justify-content:space-between;padding-top:15cqw"><div><p class="xt lt">${S.statusEb}</p><h2 class="xh">${esc(G.persona.title)}</h2></div><svg viewBox="0 0 200 160" style="width:78cqw;height:62cqw" aria-hidden="true" class="xdocs"></svg><p class="xs">${esc(String(G.persona.text).split(/\s?: /).pop()).replace(/^./,c=>c.toUpperCase())}</p></div>`};
 if(peakH!=null)XP.espace={pal:"lime",spec:[{x:0,y:-.02,rx:.35,ry:.08,a:.7},{x:1,y:1.75,rx:.4,ry:.12,a:.5}],html:`<div class="dream" style="top:25%;left:-2%;right:-2%">${illu(peakH)}${illu(peakH)}</div><div class="xb" style="justify-content:space-between;padding-top:15cqw"><div><p class="xt lt">${S.spaceEb}</p><h2 class="xh" style="font-size:7.6cqw">${place_of(peakH)}</h2></div><p class="xs">${S.legend}</p></div>`};
-if(projs.length||ml.length)XP.recap={pal:"cor",spec:[{x:.5,y:.38,r:.31,w:.04,a:.85,sx:1.25},{x:.5,y:.38,r:.4,w:.03,a:.6,sx:1.25},{x:.08,y:.04,rx:.25,ry:.08,a:.55}],html:`<div class="xb xr"><div class="img objs">${place("term",6,8,40,-12,0)}${place("branch",60,6,30,10,0)}${place("heart",10,56,30,-8,0)}${place("mug",56,52,34,8,0)}${place("bolt",40,34,18,14,0)}<b>${esc(W0.name)}</b></div><div class="xg">${projs.length?`<div><h4>${S.topP}</h4><ol>${projs.slice(0,5).map((p,i)=>`<li><span>${i+1}</span>${esc(p.name)}</li>`).join("")}</ol></div>`:""}${ml.length?`<div><h4>${S.topM}</h4><ol>${ml.slice(0,5).map((m,i)=>`<li><span>${i+1}</span>${esc(m.name)}</li>`).join("")}</ol></div>`:""}${TOK?`<div><h4>${S.kTok}</h4><div class="k kb">${shortU(TOK)}</div></div>`:""}${G?`<div><h4>${S.status}</h4><div class="k" style="font-size:5.6cqw">${esc(G.persona.title)}</div></div>`:""}</div></div>`};
+if(projs.length||ml.length)XP.recap={pal:"cor",spec:[{x:.5,y:.32,r:.31,w:.04,a:.85,sx:1.25},{x:.5,y:.32,r:.38,w:.03,a:.6,sx:1.25},{x:.08,y:.04,rx:.25,ry:.08,a:.55}],html:`<div class="xb xr"><div class="img objs">${place("term",6,8,40,-12,0)}${place("branch",60,6,30,10,0)}${place("heart",10,56,30,-8,0)}${place("mug",56,52,34,8,0)}${place("bolt",40,34,18,14,0)}<b>${esc(W0.name)}</b></div><div class="xg">${projs.length?`<div><h4>${S.topP}</h4><ol>${projs.slice(0,5).map((p,i)=>`<li><span>${i+1}</span>${esc(p.name)}</li>`).join("")}</ol></div>`:""}${ml.length?`<div><h4>${S.topM}</h4><ol>${ml.slice(0,5).map((m,i)=>`<li><span>${i+1}</span>${esc(m.name)}</li>`).join("")}</ol></div>`:""}${TOK?`<div><h4>${S.kTok}</h4><div class="k kb">${shortU(TOK)}</div></div>`:""}${G?`<div><h4>${S.status}</h4><div class="k" style="font-size:5.6cqw;line-height:1.28">${esc(G.persona.title)}</div></div>`:""}</div></div>`};
 if(projs.length&&ml.length){const tot=U?.total_tokens||1,ag=(U?.agents||[]).filter(a=>typeof a==="object"),tl=T?.tools||[];
  XP.favoris={pal:"lav",spec:[{x:.5,y:.36,r:.3,w:.05,a:.85,sx:1.5},{x:.5,y:.36,r:.44,w:.045,a:.7,sx:1.5}],html:`<div class="xb xr"><div class="coll"><div style="left:4cqw;top:30cqw;width:36cqw;height:36cqw">${cover(W0.first_chat?.title||S.begin)}</div><div style="left:20cqw;top:0;width:36cqw;height:36cqw">${cover(projs[0].name)}</div><div style="left:50cqw;top:10cqw;width:34cqw;height:34cqw;border-radius:50%;overflow:hidden">${cover(ml[0].name)}</div><div style="left:38cqw;top:36cqw;width:34cqw;height:34cqw">${cover(projs[1]?.name||S.project)}</div></div><div class="xg"><div><h4>${S.favP}</h4><div class="k">${esc(projs[0].name)}</div><p>${G?`<b>${S.pct(Math.round(projs[0].commits/G.commits*100))}</b>${S.ofCommits}`:""}</p></div><div><h4>${S.favM}</h4><div class="k">${esc(ml[0].name)}</div><p><b>${S.pct(Math.round(ml[0].v/tot*100))}</b>${S.ofTokens}</p></div>${ag[0]?`<div><h4>${S.favA}</h4><div class="k">${esc(ag[0].name)}</div><p>${ag[0].sessions?`<b>${nf(ag[0].sessions)}</b>${S.sessions}`:""}</p></div>`:""}${tl[0]?`<div><h4>${S.favT}</h4><div class="k">${esc(tl[0].name)}</div><p><b>${nf(tl[0].calls)}</b>${S.calls}</p></div>`:""}</div></div>`}}
 if(EQ.books)XP.livres={pal:"lime",spec:[{x:.85,y:.02,rx:.45,ry:.12,a:.9,t:.3},{x:.05,y:1.8,rx:.35,ry:.1,a:.35}],html:`<div class="xb"><div style="width:46cqw">${obj("books")}</div><p class="xt" style="margin-top:6cqw">${S.booksEb}</p><p class="xn" style="margin:4cqw 0 1cqw">${Math.round(EQ.books)}&nbsp;×</p><p class="xh" style="margin:0 0 6cqw">${S.booksLab}</p><p class="xs">${S.xBooksS}</p></div>`};
@@ -665,7 +667,7 @@ if(EQ.lotr>=1&&T?.work_streak)XP.anneaux={pal:"lime",spec:[{x:.5,y:-.02,r:.13,w:
 const XK=Object.keys(XP);
 const xmap={livres:"livres",runs:"semaines",commits:"papier",recap:"recap",tokens:"tokens",minuit:"minuit",seance:"seance",statut:"statut",espace:"espace",modele:"modele","top-modeles":"top-modeles",debut:"debut",actions:"outils"};
 const xpEl=document.createElement("div");xpEl.className="xp";xpEl.setAttribute("aria-hidden","true");$("frame").appendChild(xpEl);
-const fitX=()=>xpEl.querySelectorAll(".xn,.xh,.xg .k,.xlist strong").forEach(el=>{if(!("fs" in el.dataset))el.dataset.fs=el.style.fontSize||"";el.style.fontSize=el.dataset.fs;let fs=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&n<30){fs*=.94;el.style.fontSize=fs+"px";n++}});
+const fitX=()=>xpEl.querySelectorAll(".xn,.xh,.xg .k,.xg ol li,.xlist strong").forEach(el=>{if(!("fs" in el.dataset))el.dataset.fs=el.style.fontSize||"";el.style.fontSize=el.dataset.fs;let fs=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&n<30){fs*=.94;el.style.fontSize=fs+"px";n++}});
 const showX=k=>{const s=XP[k];if(!s)return false;const c=XC[s.pal];xpEl.style.setProperty("--x",c[0]);xpEl.style.setProperty("--xg",c[1]);xpEl.innerHTML=`<canvas></canvas>${s.html}${foot}`;const dd=xpEl.querySelector(".xdocs");if(dd&&docs)dd.innerHTML=docs.innerHTML;document.documentElement.classList.add("xmode");lava(xpEl.querySelector("canvas"),s.pal,s.spec,hash(k)%7);fitX();return true};
 const soloTitle=S.solo(Y,W0.name);
 $("shr").textContent=S.shareBtn;[["bp",S.prev],["back",S.prev],["tl",S.prev],["bn",S.next],["tr",S.next]].forEach(([id,l])=>$(id).setAttribute("aria-label",l));
