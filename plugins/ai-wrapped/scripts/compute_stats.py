@@ -8,6 +8,7 @@ Usage:
       --exclude secret-client-repo --first-chat "2026-01-13|Écrire un script de sauvegarde" --out stats.json
 
 Every input is optional except --name: cards without data are simply not shown.
+--git repeats (one file per machine): a commit found in several files (same repository cloned twice) counts once.
 --usage takes ccusage-shaped files: `npx -y ccusage@latest daily --json`, claude_logs_stats.py --usage-out or
 codex_logs_stats.py --usage-out. All usage sources are summed: never pass two sources for the same logs.
 --lang sets the language of the page, the posters and the dates written here (en by default).
@@ -354,7 +355,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", required=True)
     ap.add_argument("--year", type=int, default=dt.date.today().year)
-    ap.add_argument("--git")
+    ap.add_argument("--git", action="append", default=[], help="git.json from collect_git.py; repeatable, commits deduplicated by hash")
     ap.add_argument("--usage", action="append", default=[])
     ap.add_argument("--group", action="append", default=[], help='"Display=repo1,repo2"')
     ap.add_argument("--desc", action="append", default=[], help='"Project=one-line description"')
@@ -374,7 +375,11 @@ def main():
     descs = {g.split("=", 1)[0].strip(): g.split("=", 1)[1].strip() for g in a.desc}
     st = {"name": a.name, "year": a.year, "lang": a.lang}
     if a.git:
-        st["git"] = git_stats(json.load(open(a.git)), a.year, groups, descs, set(a.exclude))
+        commits = {}  # the same repository cloned on two machines: count each commit once
+        for f in a.git:
+            for c in json.load(open(f)):
+                commits.setdefault(c.get("hash") or id(c), c)
+        st["git"] = git_stats(list(commits.values()), a.year, groups, descs, set(a.exclude))
     raws = []
     if a.usage:
         raws.append(ccusage_raw(a.usage))
