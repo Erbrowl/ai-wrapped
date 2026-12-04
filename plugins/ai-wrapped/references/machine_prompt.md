@@ -1,6 +1,27 @@
 # Collecting on another machine (work laptop, Windows, WSL, devcontainers)
 
-## Preferred: install the plugin there
+## 1. First, scan with plain Python, before launching Claude Code there
+
+Claude Code deletes transcripts older than `cleanupPeriodDays` (30 days by default), and this cleanup may
+run when Claude Code starts. On a machine where it has not run for a while, launching it (to install the
+plugin or to ask an agent) can erase the history you came for. So first, in a terminal, without Claude Code:
+
+```
+git clone --depth 1 https://github.com/Erbrowl/ai-wrapped
+cd ai-wrapped/plugins/ai-wrapped/scripts
+TZ=Europe/Paris python3 retention_scan.py --machine work --git-root ~/code
+TZ=Europe/Paris python3 claude_logs_stats.py --out logs-work.json --usage-out usage-claude-work.json
+```
+
+Use the user's time zone; on native Windows, run `py` instead of `python3` and leave `TZ` out (Python
+follows the Windows time zone). From WSL, add the Windows side with `--extra-dir /mnt/c/Users/NAME/.claude`
+(and `--dir` for `claude_logs_stats.py`). Copy the JSON files into the work directory: they hold counts and
+dates only.
+
+To keep the history from now on, set `"cleanupPeriodDays": 3650` by hand in that machine's
+`~/.claude/settings.json` before launching Claude Code.
+
+## 2. Then: install the plugin there
 
 In Claude Code on that machine:
 
@@ -9,14 +30,14 @@ In Claude Code on that machine:
 /plugin install ai-wrapped@ai-wrapped
 ```
 
-Then run the collectors described in the `ai-wrapped:collect` skill on that machine (`claude_logs_stats.py`,
-`codex_logs_stats.py`, `t3_stats.py`), with a machine label in the output names, and copy the JSON files
-into the work directory. They hold counts and dates only.
+Then run the other collectors described in the `ai-wrapped:collect` skill on that machine
+(`codex_logs_stats.py`, `t3_stats.py`), with a machine label in the output names, and copy the JSON files
+into the work directory.
 
 ## Fallback: give this prompt to an agent on that machine
 
 When the plugin cannot be installed there (company policy, no Claude Code, only the VS Code extension),
-paste this prompt into a Claude session on that machine. It looks for every local agent trace (T3, Claude
+paste this prompt into a Claude session on that machine, after step 1. It looks for every local agent trace (T3, Claude
 Code in a terminal or in VS Code, on Windows, WSL or devcontainers) and writes files for `compute_stats.py`.
 
 ```
@@ -48,7 +69,7 @@ I am preparing a "Wrapped" of my year with my AI agents. Take an inventory of ev
    Rules: database opened read-only without a copy; local time; only the prompts I typed count (not subagents nor notifications); v2 tables only if old threads were imported into them; activity_since = date from which runs and tool calls are complete.
 
 3. For each Claude Code log location NOT covered by T3:
-   - logs-<machine>-<place>.json with: sessions, prompts (messages I typed, excluding tool_result, isMeta and isSidechain), replies, start, end, active_days, tools (calls per tool name), tool_calls, files_edited (distinct files touched by Edit, Write, MultiEdit and NotebookEdit), models (messages per model), longest_session_h, longest_session_date, prompt_hours (24 integers), busiest_prompt_day [date, count].
+   - logs-<machine>-<place>.json with: sessions, prompts (messages I typed, excluding tool_result, isMeta and isSidechain), replies, start, end, active_days, tools (calls per tool name), tool_calls, files_edited (distinct files touched by Edit, Write, MultiEdit and NotebookEdit), models (messages per model, without "<synthetic>"), longest_session_h and longest_session_date (longest stretch of continuous activity across sessions, pauses under 30 min), prompt_hours (24 integers), busiest_prompt_day [date, count].
    - usage-<machine>-<place>.json: the output of `npx -y ccusage@latest daily --json` with CLAUDE_CONFIG_DIR pointed at that folder. If npx is not available, or a policy of this machine forbids it, say so and skip.
    - <place> is a generic label (windows, wsl, devcontainer-1...), not a project name.
 

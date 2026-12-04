@@ -28,6 +28,8 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/build_wrapped.py stats.json wrapped.html
 ```
 
 - Only `--name` is required; pass what `ai-wrapped:collect` produced. `--usage`, `--logs` and `--t3` repeat.
+- With `--t3`, `--logs` only supplies the real tool names (Bash, Read, Web fetch...): T3 counts the prompts
+  and sessions.
 - `--group` merges repositories under one project name (a single member renames), `--desc` adds a
   one-line description, `--exclude` drops a repository.
 - `--estimate`: its `total_tokens` becomes the only token total of the page. Without it, the measured total.

@@ -35,9 +35,19 @@ Ask only for what is missing, in a single message:
 
 1. The **display name** shown on the page.
 2. **Where the git repositories are** (local folders, or GitHub repositories) and **which git identity**
-   the user commits with (e-mail, name). Add "Claude" if the Claude GitHub app commits in their repos.
+   the user commits with (e-mail, name). If they are unsure, `collect_git.py --list-authors` shows the most
+   frequent authors in their terminal (see `ai-wrapped:collect`).
 3. **Where their agents run** (laptop, devbox, server, work machine), for the usage part.
-4. **Which outputs** they want: the HTML story, the story posters, the video (any combination).
+4. **Their time zone**, as an IANA name (`Europe/Paris`, `America/New_York`). Suggest one from the dominant
+   UTC offset of their commits (`collect_git.py` prints it) or from the machine, but let them confirm:
+   servers often run in UTC, and the favorite hour, days and streaks depend on it.
+5. **Which outputs** they want: the HTML story, the story posters, the video (any combination).
+
+## Time zone
+
+Run every collector with the confirmed zone in front of it, on every machine (Linux, macOS, WSL):
+`TZ=Europe/Paris python3 ...`. On native Windows, do not set `TZ` (Python there does not read IANA names):
+it follows the Windows time zone, so check that it is the user's.
 
 ## Work directory
 
@@ -47,7 +57,8 @@ goes into a repository.
 
 ## Flow
 
-1. `ai-wrapped:collect`: every available source into the work directory.
+1. `ai-wrapped:collect`: retention scan first (how far back each machine goes), then every available
+   source into the work directory.
 2. `ai-wrapped:estimate`: decide measured vs extrapolated, ask for the subscription history if needed,
    write `estimate.json`. Its details stay in the chat.
 3. Show the repository and project list, apply exclusions and renames.

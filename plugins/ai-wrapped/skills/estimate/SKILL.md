@@ -21,22 +21,46 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/estimate.py stats.json --lang en --out est
 
 The window is the last 12 rolling months up to today (`--year 2026` for a calendar year). Nothing is
 ever projected beyond today. Without `--plans`, or when the measured span covers at least 90 % of the
-window, the mode is **measured**: the total is the measured one and you can stop here.
+window, the mode is **measured**: the total is the measured one, there is no confidence score, and you can
+stop here.
 
-## 2. Ask for the subscription history
+## 2. Offer the choice
 
-When coverage is below 90 %, ask once, in a single message:
+When coverage is below 90 %, say how much of the window the logs cover and offer, upfront, **no estimate**:
+the page then shows the measured total only (no `--estimate`). Go on only if the user wants an estimate.
 
-- Which Claude subscription they had over the window. Plans: `none`, `free`, `pro`, `max5x`, `max20x`,
-  `team`, `api`. Let them answer in ranges ("Pro from January to August, then Max 5x"); you expand the
-  ranges into months.
-- For months on a plan different from the measured ones: did they regularly hit the usage limit?
+## 3. Prefill the plans from the evidence
 
-Show the month-by-month table back and get a confirmation before writing anything. Then write
-`plans.json`:
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/estimate.py stats.json --retention retention-laptop.json \
+  --retention retention-devbox.json --suggest-plans plans-suggested.json
+```
+
+It prints the evidence and a suggested table: months before the first Claude Code token as `none`, months
+from the earliest measured data on as the current plan tier, the others empty. If the user pasted their
+billing history (`ai-wrapped:collect`), prefill from the invoices instead, which give the real plan per month.
+
+Ask the plans **as ranges**, in one message, with the evidence next to them: first Claude Code token date,
+current plan tier, earliest local trace, earliest commit of the year. For example: "January to March: none
+(before your first Claude Code token), September to December: Max 5x (measured, your current plan). What did
+you have from April to August?" Plans: `none`, `free`, `pro`, `max5x`, `max20x`, `team`, `api`. You expand
+the ranges into months.
+
+If the answer contradicts the evidence (a paid plan used with Claude Code before the first token date, a
+plan other than the current tier for measured months, `none` for months with activity), point it out once
+and keep the user's answer if they confirm it. `none` means no Claude Code tokens; claude.ai chat is never
+counted in tokens anyway.
+
+## 4. Confirm, then ask about limits
+
+1. Show the month-by-month table and get a confirmation.
+2. Only then, and only for months on a plan **different from the measured one**: did they regularly hit the
+   usage limit?
+
+Write `plans.json`:
 
 ```json
-{"2025-12": {"plan": "pro", "at_limit": true}, "2026-01": {"plan": "pro", "at_limit": true},
+{"2025-12": {"plan": "none"}, "2026-01": {"plan": "pro", "at_limit": true},
  "2026-09": {"plan": "max5x"}}
 ```
 
@@ -44,20 +68,22 @@ Show the month-by-month table back and get a confirmation before writing anythin
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/estimate.py stats.json --plans plans.json --lang en --out estimate.json
 ```
 
-`estimate.py` refuses when a month of the window has no plan. Ask for the missing months; use
-`--allow-missing` only if the user cannot tell (those months are then not estimated, say so).
+`estimate.py` refuses while a month of the window has no plan (a suggested month left empty counts as
+missing). Ask for the missing months; use `--allow-missing` only if the user cannot tell (those months are
+then not estimated, say so).
 
 How it extrapolates: measured days are kept as is; unmeasured days on the measured plan use the measured
 daily rate; other plans scale that rate by the quota ratio (Pro and Team 1, Max 5x 5, Max 20x 20) when the
-limit was hit, by half of it otherwise; `none` and `free` count as 0. `estimate.py --selftest` checks it.
+limit was hit, by half of it otherwise; `none` and `free` count as 0 tokens with full reliability.
+`estimate.py --selftest` checks it.
 
-## 3. Present the result in the chat only
+## 5. Present the result in the chat only
 
 Give the user, in the conversation:
 
 - the mode (measured or extrapolated) and the central total;
-- the low and high range;
-- the confidence score, its label, and its reasons (from `confidence.reasons`);
+- when extrapolated: the low and high range, the confidence score, its label and its reasons (from
+  `confidence.reasons`). A measured total has no confidence score: present none;
 - the month-by-month plan table you used;
 - that claude.ai chat usage is not counted in tokens (the export has none).
 
