@@ -132,8 +132,9 @@ def main():
     fmt = "%x1e%H%x1f%aI%x1f%an%x1f%ae%x1f%s%x1f%b%x1f"
     seen, commits = set(), []
     for rp in repos:
-        args = ["log", *ALL, "--regexp-ignore-case", *since, f"--format={fmt}"]
-        args += [f"--author={re.escape(x)}" for x in authors]
+        # --fixed-strings: re.escape is Python syntax, and in git's regex "\+" (GitHub noreply e-mails) is a quantifier
+        args = ["log", *ALL, "--regexp-ignore-case", "--fixed-strings", *since, f"--format={fmt}"]
+        args += [f"--author={x}" for x in authors]
         if not a.no_lines:
             args.append("--numstat")
         out = git(args, rp)
