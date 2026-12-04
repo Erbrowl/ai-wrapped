@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -272,24 +272,126 @@ h2.portal-t{font-size:5.4cqw}
 <div class="top"><button class="cb" id="back" aria-label="Carte précédente"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 4l-6 6 6 6"/></svg></button><div class="np" id="np"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="hdt">Wrapped</span></div><button class="cb" id="pp" aria-label="Pause"><svg viewBox="0 0 18 18" fill="currentColor" id="ppi"></svg></button></div>
 <button class="tap l" id="tl" aria-label="Carte précédente"></button><button class="tap rr" id="tr" aria-label="Carte suivante"></button>
 <div id="cards"></div>
-<button class="pill" id="shr">Partager la story</button>
+<button class="pill" id="shr">Share the story</button>
 <div class="prog"><b id="pg"></b></div>
 <div class="toast" id="toast" role="status"></div>
 </div>
 <button class="side" id="bn" aria-label="Carte suivante">›</button>
 </div>
-<noscript><p style="padding:20px">Cette story a besoin de JavaScript.</p></noscript>
+<noscript><p style="padding:20px">This story needs JavaScript.</p></noscript>
 <script>
 window.WRAPPED=null;
 {
 const W0=window.WRAPPED||{name:"Toi",year:new Date().getFullYear()};
 const G=W0.git,U=W0.usage,Y=W0.year,E=W0.estimate,T=W0.t3;
+const LG=W0.lang==="fr"?"fr":"en",LOC=LG==="fr"?"fr-FR":"en-US";
+/* every visible string, per language */
+const S={en:{
+ bn:n=>n>=2e9?" billion":" billion",mn:" million",bU:" B",mU:" M",kU:" k",
+ ms:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+ months:["January","February","March","April","May","June","July","August","September","October","November","December"],
+ dlong:(d,m)=>`${m} ${d}`,ax:["12a","6a","12p","6p","11p"],hh:h=>h===0?"midnight":h===12?"noon":h<12?h+" am":(h-12)+" pm",
+ places:["A deserted open space, lit by a single screen, at midnight","A café that just opened, at the table by the outlet","An open space in full rush, headphones on","An attic office, as night falls"],
+ lvl:[["Hello, world","Hello, world."],["Prompt kiddie","Testing the waters, and it shows."],["Vibe coder","Coding on feel, and it works."],["Context overflow","Your agent had to summarize everything to keep up."],["10x engineer","Your coworkers wonder how you do it."],["It’s over 9000","The scouter exploded."],["429 Too Many Requests","The servers kindly asked you to take a break."],["GPU shortage","The GPU shortage is kind of your fault."],["Singularity","At this point, Claude wrote this Wrapped."]],
+ hourFlavor:["Bugs get fixed best while everyone sleeps.","First coffee, then first prompt.","Office hours, like a pro.","The day is done, the real one begins."],
+ lotr:b=>b?"More than one and a half extended Lord of the Rings.":"Longer than the extended Lord of the Rings.",
+ debutEb:"Let’s start at the beginning",firstConv:y=>`Your first conversation of ${y}`,
+ richT:"It was a year rich in tokens",richS:"We did the math.",tokens:"tokens",
+ pct:n=>`${n}%`,usd:v=>`$${v}`,
+ booksEb:"Just your agents’ replies",booksLab:"Les Misérables",booksSub:t=>`${t} tokens written, at 750,000 per copy.`,
+ cacheEb:"Your agents’ memory",cacheLab:"of the context read back from cache",cacheSub:v=>`${v} saved.`,
+ picEb:"Your biggest day",picLab:t=>`${t} tokens`,picSub:n=>`Your last ${n} days.`,
+ qT:"New year, new habits?",qS:"Answer coming up.",night:"Night owl?",morn:"Early bird?",day:"More of a day person?",
+ hourT:"The hour you write to your agents the most.",hourG:"The hour you commit the most.",
+ sessEb:"You launched",sessLab:"agent sessions",agentsT:"Your favorite agents",teamEb:"Your agent team",
+ chatEb:"On claude.ai",chatLab:"conversations",chatSub:(m,when)=>`${m} messages${when?`, mostly ${when}`:""}.`,chatIn:m=>`in ${m}`,chatOn:d=>`on ${d}`,
+ prEb:"You sent",prLab:"prompts to your agents",actEb:"With every prompt, your agents chain",actLab:"actions",
+ runEb:"Your agents worked",runLab:"while you were doing something else",runSub:w=>`That’s ${w} full-time weeks.`,
+ filesEb:"Your agent touched",filesLab:"different files",
+ seanceEb:"Your longest non-stop session",seanceLab:"without ever stopping",on:d=>`On ${d}.`,
+ longEb:"Your longest session",longLab:"in a row",longSub:d=>`On ${d}. No judgment.`,
+ sparkT:"Between Claude and you, sparks were flying",sparkS:"So, what’s your dev status?",statusEb:"Your dev status",
+ codeEb:"On the code side",commits:"commits",codeSub:(l,c)=>`+${l} lines. Printed, a ${c} stack of paper.`,
+ peakEb:"Your peak hour to commit",peakSub:n=>`${n} commits between midnight and 5 a.m.`,
+ streakCur:"Your current streak",streakLong:"Your longest streak",days:n=>`${n} days`,streakLab:"of commits in a row",streakSub:"And it’s still going.",
+ cdT:n=>`${n} commits set the pace of your year`,cdS:"But one project stood out. Time for the countdown.",
+ nCommits:n=>`${n} commits`,favProj:"Your favorite project",projShare:p=>`${p} of your commits this year.`,topProj:"Your Top Projects",
+ portalT:"We booked you a one-way ticket to your dev space",portalS:"Middle seat, sorry about that.",spaceEb:"Your dev space",legend:"Legendary.",
+ nModels:n=>`You used ${n} model${n>1?"s":""} this year`,nModelsS:"Your favorites are waiting in a booster pack.",topModels:"Your Top Models",
+ collect:"Trading cards",opening:"Opening the pack…",share:"Share of tokens",rank:"Rank",model1:"Your #1 model",no:i=>`#${i}`,
+ oneMore:"Oh, and one more thing!",oneMoreS:"Back to your first commit of the year.",depEb:"The big start",depLab:(t,r)=>`at ${t}, in ${r}`,depSub:"It all started there.",
+ wow:"Wow, what a year!",wowS:"Now, time for your moment of glory.",
+ kTok:"Tokens",kVal:"API value",kPr:"Prompts",kSess:"Sessions",kRec:"Record session",kRun:"Agents at work",kCom:"Commits",
+ topP:"Top projects",topM:"Top models",status:"Dev status",recapFt:"Personal recap",
+ recapTxt:(y,kv,p,m,st)=>`My Claude Wrapped ${y}: ${kv}${p?`. Top project: ${p}`:""}${m?`. #1 model: ${m}`:""}${st?`. Status: ${st}.`:"."}`,
+ copied:"Recap copied",capture:"Take a screenshot, then tap the screen to go back",
+ solo:(y,n)=>`${n}’s Claude Wrapped ${y}`,play:"Play",pause:"Pause",prev:"Previous card",next:"Next card",shareBtn:"Share the story",
+ xModel:"Your favorite model",xModelS:"Loyal to the post.",xTok:"Your tokens of the year",xHour:"Your favorite hour",xSeance:"Your longest non-stop session",
+ xSeanceS:d=>`On ${d}. Remember to drink water.`,xFirstS:"And it all began like this.",xTools:"Your favorite tools",
+ favP:"Favorite project",favM:"Favorite model",favA:"Favorite agent",favT:"Favorite tool",ofCommits:" of your commits",ofTokens:" of your tokens",
+ sessions:" sessions",calls:" calls",begin:"start",project:"project",
+ xBooksS:"Victor Hugo had better watch out.",xWeeksT:"Your agents put in",xWeeksH:"full-time weeks",xWeeksS:"No coffee break, no meetings.",
+ xPaperT:"If you printed your code",xPaperH:"stack of paper",xPaperS:"The trees thank you.",
+ xLotrT:t=>`Your ${t} non‑stop is`,xLotrH:"the extended Lord of the Rings",xLotrS:"One prompt to rule them all.",
+ tools:{"Commands":"The terminal is still your best friend.","Bash":"The terminal is still your best friend.","MCP tools":"Plugged into everything that moves.","WebSearch":"Always one question ahead.","Web searches":"Always one question ahead.","File edits":"Writes more than it talks.","Edit":"Writes more than it talks.","Read":"You read before you act, that’s rare.","Subagents":"You delegate like a boss.","Task":"You delegate like a boss."},
+ intro:n=>`${n}, get comfortable`
+},fr:{
+ bn:n=>n>=2e9?" milliards":" milliard",mn:" millions",bU:" Md",mU:" M",kU:" k",
+ ms:["janv.","févr.","mars","avril","mai","juin","juil.","août","sept.","oct.","nov.","déc."],
+ months:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],
+ dlong:(d,m)=>`${d===1?"1er":d} ${m}`,ax:["0 h","6 h","12 h","18 h","23 h"],hh:h=>h===0?"minuit":h===12?"midi":h+" h",
+ places:["Un open space désert, éclairé par un seul écran, à minuit","Un café qui vient d'ouvrir, à la table près de la prise","Un open space en plein rush, casque sur les oreilles","Un bureau sous les toits, à la tombée de la nuit"],
+ lvl:[["Hello, world","Hello, world."],["Prompt kiddie","Tu tâtes le terrain, et ça se voit."],["Vibe coder","Tu codes au feeling, et ça passe."],["Contexte saturé","Ton agent a dû tout résumer pour te suivre."],["10x engineer","Tes collègues se demandent comment tu fais."],["It’s over 9000","Le scouter a explosé."],["429 Too Many Requests","Les serveurs t’ont gentiment demandé de faire une pause."],["Pénurie de GPU","La pénurie de GPU, c’est un peu ta faute."],["Singularité","À ce stade, c’est Claude qui a écrit ce Wrapped."]],
+ hourFlavor:["Les bugs se corrigent mieux quand tout le monde dort.","Le premier café, puis le premier prompt.","Aux heures de bureau, comme un pro.","La journée finie, la vraie commence."],
+ lotr:b=>`Plus ${b?"d’une fois et demie":"d’une fois"} le Seigneur des anneaux en version longue.`,
+ debutEb:"Reprenons du début",firstConv:y=>`Ta première conversation de ${y}`,
+ richT:"L'année a été riche en tokens",richS:"Nous avons fait le calcul.",tokens:"tokens",
+ pct:n=>`${n} %`,usd:v=>`${v} $`,
+ booksEb:"Rien que les réponses de tes agents",booksLab:"Les Misérables",booksSub:t=>`${t} de tokens écrits, à 750&nbsp;000 l’exemplaire.`,
+ cacheEb:"La mémoire de tes agents",cacheLab:"du contexte relu depuis le cache",cacheSub:v=>`${v} économisés.`,
+ picEb:"Ton plus gros jour",picLab:t=>`${t} de tokens`,picSub:n=>`Tes ${n} derniers jours.`,
+ qT:"Nouvelle année, nouvelles habitudes ?",qS:"Réponse tout de suite.",night:"Oiseau de nuit ?",morn:"Lève-tôt ?",day:"Plutôt journée ?",
+ hourT:"L'heure où tu écris le plus à tes agents.",hourG:"L'heure où tu commites le plus.",
+ sessEb:"Tu as lancé",sessLab:"sessions d'agents",agentsT:"Tes agents préférés",teamEb:"Ton équipe d'agents",
+ chatEb:"Sur claude.ai",chatLab:"conversations",chatSub:(m,when)=>`${m} messages${when?`, surtout ${when}`:""}.`,chatIn:m=>`en ${m}`,chatOn:d=>`le ${d}`,
+ prEb:"Tu as envoyé",prLab:"prompts à tes agents",actEb:"À chaque prompt, tes agents enchaînent",actLab:"actions",
+ runEb:"Tes agents ont travaillé",runLab:"pendant que tu faisais autre chose",runSub:w=>`Soit ${w} semaines à temps plein.`,
+ filesEb:"Ton agent a touché à",filesLab:"fichiers différents",
+ seanceEb:"Ta plus longue séance non-stop",seanceLab:"sans jamais décrocher",on:d=>`Le ${d}.`,
+ longEb:"Ta plus longue session",longLab:"d'affilée",longSub:d=>`Le ${d}. On ne juge pas.`,
+ sparkT:"Entre Claude et toi, ça faisait des étincelles",sparkS:"Alors, quel est ton statut de dev ?",statusEb:"Ton statut de dev",
+ codeEb:"Côté code",commits:"commits",codeSub:(l,c)=>`+${l} lignes. Imprimées, une pile de ${c} de papier.`,
+ peakEb:"Ton heure de pointe pour commiter",peakSub:n=>`${n} commits entre minuit et 5 h.`,
+ streakCur:"Ta série en cours",streakLong:"Ta plus longue série",days:n=>`${n} jours`,streakLab:"de commits d'affilée",streakSub:"Et ça continue.",
+ cdT:n=>`${n} commits ont rythmé ton année`,cdS:"Mais un projet s'est démarqué. Place au compte à rebours.",
+ nCommits:n=>`${n} commits`,favProj:"Ton projet préféré",projShare:p=>`${p} de tes commits de l'année.`,topProj:"Ton Top Projets",
+ portalT:"Nous t'avons réservé un aller simple pour ton espace de dev",portalS:"Siège du milieu, toutes nos excuses.",spaceEb:"Ton espace de dev",legend:"Légendaire.",
+ nModels:n=>`Tu as utilisé ${n} modèle${n>1?"s":""} cette année`,nModelsS:"Tes préférés t'attendent dans un booster.",topModels:"Ton Top Modèles",
+ collect:"Cartes à collectionner",opening:"Ouverture du paquet…",share:"Part des tokens",rank:"Rang",model1:"Ton modèle n° 1",no:i=>`N° ${i}`,
+ oneMore:"Oh, et encore une chose !",oneMoreS:"Retour à ton premier commit de l'année.",depEb:"Le grand départ",depLab:(t,r)=>`à ${t}, dans ${r}`,depSub:"Tout est parti de là.",
+ wow:"Wow, quelle année !",wowS:"Maintenant, place à ton moment de gloire.",
+ kTok:"Tokens",kVal:"Valeur API",kPr:"Prompts",kSess:"Sessions",kRec:"Séance record",kRun:"Agents au travail",kCom:"Commits",
+ topP:"Top projets",topM:"Top modèles",status:"Statut de dev",recapFt:"Récap perso",
+ recapTxt:(y,kv,p,m,st)=>`Mon Claude Wrapped ${y} : ${kv}${p?`. Top projet : ${p}`:""}${m?`. Modèle n° 1 : ${m}`:""}${st?`. Statut : ${st}.`:"."}`,
+ copied:"Récap copié",capture:"Fais une capture d'écran, puis touche l'écran pour revenir",
+ solo:(y,n)=>`Claude Wrapped ${y} ${/^[aeiouyhéèêàâîôû]/i.test(n)?"d'":"de "}${n}`,play:"Lecture",pause:"Pause",prev:"Carte précédente",next:"Carte suivante",shareBtn:"Partager la story",
+ xModel:"Ton modèle préféré",xModelS:"Fidèle au poste.",xTok:"Tes tokens de l'année",xHour:"Ton heure préférée",xSeance:"Ta plus longue séance non-stop",
+ xSeanceS:d=>`Le ${d}. Pense à boire de l’eau.`,xFirstS:"Et tout a commencé comme ça.",xTools:"Tes outils préférés",
+ favP:"Projet préféré",favM:"Modèle préféré",favA:"Agent préféré",favT:"Outil préféré",ofCommits:" de tes commits",ofTokens:" de tes tokens",
+ sessions:" sessions",calls:" appels",begin:"début",project:"projet",
+ xBooksS:"Victor Hugo n’a qu’à bien se tenir.",xWeeksT:"Tes agents ont bossé",xWeeksH:"semaines à temps plein",xWeeksS:"Sans pause café ni réunion.",
+ xPaperT:"Si tu imprimais ton code",xPaperH:"de papier empilé",xPaperS:"Les arbres te remercient.",
+ xLotrT:t=>`Tes ${t} non&#8209;stop, c’est`,xLotrH:"le Seigneur des anneaux en version longue",xLotrS:"Un prompt pour les gouverner tous.",
+ tools:{"Commandes":"Le terminal reste ton meilleur ami.","Bash":"Le terminal reste ton meilleur ami.","Outils MCP":"Branché sur tout ce qui bouge.","Recherches web":"Toujours une question d’avance.","WebSearch":"Toujours une question d’avance.","Modifications de fichiers":"Ça écrit plus que ça ne parle.","Edit":"Ça écrit plus que ça ne parle.","Lecture de fichiers":"Tu lis avant d’agir, c’est rare.","Read":"Tu lis avant d’agir, c’est rare.","Sous-agents":"Tu délègues comme un chef.","Task":"Tu délègues comme un chef."},
+ intro:n=>`${n}, installe&#8209;toi bien`
+}}[LG];
+document.documentElement.lang=LG;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const $=id=>document.getElementById(id);
 const P={lime:"#c6f04d",vio:"#5a45e8",lav:"#9d97ff",cor:"#f6735f",cy:"#5fe0e6",blu:"#4f63ff"};
-const nf=n=>Math.round(n).toLocaleString("fr-FR");
-const short=n=>n>=1e9?(n/1e9).toLocaleString("fr-FR",{maximumFractionDigits:n>=1e10?1:2})+" milliard"+(n>=2e9?"s":""):n>=1e6?(n/1e6).toLocaleString("fr-FR",{maximumFractionDigits:1})+" millions":nf(n);
-const shortU=n=>n>=1e9?(n/1e9).toLocaleString("fr-FR",{maximumFractionDigits:1})+" Md":n>=1e6?(n/1e6).toLocaleString("fr-FR",{maximumFractionDigits:0})+" M":n>=1e3?(n/1e3).toLocaleString("fr-FR",{maximumFractionDigits:0})+" k":nf(n);
+const nf=n=>Math.round(n).toLocaleString(LOC);
+const short=n=>n>=1e9?(n/1e9).toLocaleString(LOC,{maximumFractionDigits:n>=1e10?1:2})+S.bn(n):n>=1e6?(n/1e6).toLocaleString(LOC,{maximumFractionDigits:1})+S.mn:nf(n);
+const shortU=n=>n>=1e9?(n/1e9).toLocaleString(LOC,{maximumFractionDigits:1})+S.bU:n>=1e6?(n/1e6).toLocaleString(LOC,{maximumFractionDigits:0})+S.mU:n>=1e3?(n/1e3).toLocaleString(LOC,{maximumFractionDigits:0})+S.kU:nf(n);
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 let gid=0;
 const HEAT=[[P.vio,1],[P.blu,.8],[P.cy,.6],[P.lime,.42],[P.cor,.24]];
@@ -347,92 +449,99 @@ const illu=h=>{const id="i"+(gid++),night=h>=22||h<5,morn=h>=5&&h<10,eve=h>=18&&
  <rect x="36" y="94" width="28" height="2.6" rx="1.3" fill="#e9e6ff" opacity=".75"/>
  <rect x="75" y="84" width="9" height="10" rx="2" fill="url(#${id}f)"/><path d="M84 87h1.5a2.5 2.5 0 0 1 0 5H84" fill="none" stroke="url(#${id}f)" stroke-width="1.6"/><path d="M77.5 82c-1.5-2 1.5-3 0-5M81 82c-1.5-2 1.5-3 0-5" stroke="#e9e6ff" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".8"/>
  <rect x="2" y="96" width="96" height="5" rx="2.5" fill="url(#${id}f)"/><rect x="10" y="101" width="3" height="11" fill="#3a2f7a"/><rect x="87" y="101" width="3" height="11" fill="#3a2f7a"/></svg>`};
-const place_of=h=>h>=22||h<5?"Un open space désert, éclairé par un seul écran, à minuit":h<10?"Un café qui vient d'ouvrir, à la table près de la prise":h<18?"Un open space en plein rush, casque sur les oreilles":"Un bureau sous les toits, à la tombée de la nuit";
+const place_of=h=>S.places[h>=22||h<5?0:h<10?1:h<18?2:3];
 
 const C=[];const card=(g,k,html,opt={})=>C.push({g,k,html,...opt});
 const R=(i,cls="",st="")=>`class="r ${cls}" style="--i:${i}${st?";"+st:""}"`;
 const projs=G?.projects||[],models=U?.models||[];
-const TOK=E?.total_tokens||U?.total_tokens||0,VAL=E?.value_usd||U?.cost_usd||0;
-const hh=h=>h===0?"minuit":h===12?"midi":h+" h";
+const EX=E?.mode==="extrapolated";
+const TOK=E?.total_tokens||U?.total_tokens||0,VAL=EX?0:U?.cost_usd||0;
+const hh=S.hh;
 const peakH=T?.prompt_hours?.length?T.peak_prompt_hour:G?G.peak_hour:null;
 
 /* échelle absolue des tokens sur l'année : du simple curieux à l'usage intensif sur abonnement Max */
-const LVL=[[0,"Hello, world","#9d97ff","Hello, world."],[1e7,"Prompt kiddie","#5fe0e6","Tu tâtes le terrain, et ça se voit."],[1e8,"Vibe coder","#c6f04d","Tu codes au feeling, et ça passe."],[5e8,"Contexte saturé","#f6735f","Ton agent a dû tout résumer pour te suivre."],[1e9,"10x engineer","#9d97ff","Tes collègues se demandent comment tu fais."],[3e9,"It\u2019s over 9000","#5fe0e6","Le scouter a explosé."],[1e10,"429 Too Many Requests","#c6f04d","Les serveurs t\u2019ont gentiment demandé de faire une pause."],[2e10,"Pénurie de GPU","#f6735f","La pénurie de GPU, c\u2019est un peu ta faute."],[5e10,"Singularité","#9d97ff","À ce stade, c\u2019est Claude qui a écrit ce Wrapped."]];
+const LVL=[[0,"#9d97ff"],[1e7,"#5fe0e6"],[1e8,"#c6f04d"],[5e8,"#f6735f"],[1e9,"#9d97ff"],[3e9,"#5fe0e6"],[1e10,"#c6f04d"],[2e10,"#f6735f"],[5e10,"#9d97ff"]].map(([v,c],i)=>[v,S.lvl[i][0],c,S.lvl[i][1]]);
 /* petites phrases selon l'heure préférée et l'outil n° 1 */
-const hourFlavor=h=>h>=22||h<5?"Les bugs se corrigent mieux quand tout le monde dort.":h<10?"Le premier café, puis le premier prompt.":h<18?"Aux heures de bureau, comme un pro.":"La journée finie, la vraie commence.";
-const TOOLF={"Commandes":"Le terminal reste ton meilleur ami.","Bash":"Le terminal reste ton meilleur ami.","Outils MCP":"Branché sur tout ce qui bouge.","Recherches web":"Toujours une question d\u2019avance.","WebSearch":"Toujours une question d\u2019avance.","Modifications de fichiers":"Ça écrit plus que ça ne parle.","Edit":"Ça écrit plus que ça ne parle.","Lecture de fichiers":"Tu lis avant d\u2019agir, c\u2019est rare.","Read":"Tu lis avant d\u2019agir, c\u2019est rare.","Sous-agents":"Tu délègues comme un chef.","Task":"Tu délègues comme un chef."};
+const hourFlavor=h=>S.hourFlavor[h>=22||h<5?0:h<10?1:h<18?2:3];
+const TOOLF=S.tools;
 const lvlOf=v=>{let q=LVL[0];for(const z of LVL)if(v>=z[0])q=z;return q};
 const barsH=(arr,peak,cls="")=>{const m=Math.max(...arr)||1;return `<div class="bars ${cls}" aria-hidden="true">${arr.map((v,j)=>`<i class="${j===peak?"hot":""}" style="height:${Math.max(2,v/m*100).toFixed(1)}%;--j:${j}"></i>`).join("")}</div>`};
-const hourAxis=`<div class="axis" aria-hidden="true"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>`;
+const hourAxis=`<div class="axis" aria-hidden="true">${S.ax.map(x=>`<span>${x}</span>`).join("")}</div>`;
 /* équivalents rigolos, calculés à partir des données */
 const EQ={};
 if(U?.output_tokens)EQ.books=U.books||U.output_tokens/750000;
 if(T?.run_hours)EQ.weeks=T.run_hours/40;
 if(G?.lines_added)EQ.paper=G.lines_added/50*0.01;
 {const m=String(T?.work_streak?.time||"").match(/(\d+)\D+(\d+)/);if(m)EQ.lotr=(+m[1]*60+ +m[2])/726}
-const fr1=n=>n.toLocaleString("fr-FR",{maximumFractionDigits:1});
+const fr1=n=>n.toLocaleString(LOC,{maximumFractionDigits:1});
 const cm=n=>n>=100?fr1(n/100)+" m":Math.round(n)+" cm";
-const lotr=()=>EQ.lotr>=1?`Plus ${EQ.lotr>=1.5?"d’une fois et demie":"d’une fois"} le Seigneur des anneaux en version longue.`:"";
-card("ripple","intro",`<div ${R(0,"orb")}></div><h1 ${R(1,"t tl lav")}>${esc(W0.name)}, installe&#8209;toi bien</h1>`,{dur:4500});
-const MF=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MA=["janv","févr","mars","avr","mai","juin","juil","août","sept","oct","nov","déc"];
+const lotr=()=>EQ.lotr>=1?S.lotr(EQ.lotr>=1.5):"";
+card("ripple","intro",`<div ${R(0,"orb")}></div><h1 ${R(1,"t tl lav")}>${S.intro(esc(W0.name))}</h1>`,{dur:4500});
+const MF=S.months,MA=["janv","févr","mars","avr","mai","juin","juil","août","sept","oct","nov","déc"];
+const dlong=d=>S.dlong(d.getDate(),MF[d.getMonth()]);
 const parseFr=s=>{const m=String(s||"").match(/^(\d{1,2})(?:er)?\s+([^\s.]+)/);if(!m)return null;const mo=MA.findIndex(a=>m[2].toLowerCase().startsWith(a));return mo<0?null:new Date(Y,mo,+m[1])};
-if(W0.first_chat){const d=parseFr(W0.first_chat.date);const full=d?`${d.getDate()===1?"1er":d.getDate()} ${MF[d.getMonth()]}`:esc(W0.first_chat.date);
- card("lv3","debut",`<p ${R(0,"eb cor")}>Reprenons du début</p><p ${R(1,"num cor","font-size:15cqw")} id="dtk" data-to="${d?Math.round((d-new Date(Y,0,1))/864e5):0}" data-final="${esc(full)}">${d?"1er janvier":full}</p><span ${R(0,"cv late","width:40cqw;height:40cqw;margin:3cqw 0")}>${cover(W0.first_chat.title)}</span><p ${R(1,"sub late")}>Ta première conversation de ${Y}</p><h2 ${R(2,"t cor late")}>${esc(W0.first_chat.title)}</h2>`,{tick:true,dur:8000})}
+const isoD=s=>{const [a,b,c]=String(s).split("-").map(Number);return new Date(a,b-1,c)};
+const fcDate=()=>W0.first_chat?.iso?isoD(W0.first_chat.iso):parseFr(W0.first_chat?.date);
+if(W0.first_chat){const d=fcDate();const full=d?dlong(d):esc(W0.first_chat.date);
+ card("lv3","debut",`<p ${R(0,"eb cor")}>${S.debutEb}</p><p ${R(1,"num cor","font-size:15cqw")} id="dtk" data-to="${d?Math.round((d-new Date(Y,0,1))/864e5):0}" data-final="${esc(full)}">${d?dlong(new Date(Y,0,1)):full}</p><span ${R(0,"cv late","width:40cqw;height:40cqw;margin:3cqw 0")}>${cover(W0.first_chat.title)}</span><p ${R(1,"sub late")}>${S.firstConv(Y)}</p><h2 ${R(2,"t cor late")}>${esc(W0.first_chat.title)}</h2>`,{tick:true,dur:8000})}
+const CH=W0.chat;
+if(CH?.conversations){const bm=CH.busiest_month,when=bm?S.chatIn(MF[+bm.month.slice(5)-1]):CH.busiest_day?S.chatOn(esc(CH.busiest_day.date)):"";
+ card("lv1","chat",`<p ${R(0,"eb lav")}>${S.chatEb}</p><p ${R(1,"num lav")}>${nf(CH.conversations)}</p><p ${R(2,"lab lav")}>${S.chatLab}</p><p ${R(3,"sub")}>${S.chatSub(nf(CH.messages||0),when)}</p>`)}
 if(TOK){
- card("sw3","riche",`<h2 ${R(0,"t tl lime")}>L'année a été riche en tokens</h2><p ${R(1,"sub")}>Nous avons fait le calcul.</p>`,{dur:3500});
- card("lv2","tokens",`<div id="cw" style="display:contents"><p ${R(0,"eb","font-size:6.4cqw")} id="adj">Hello, world</p><p ${R(0,"num","font-size:11cqw;font-stretch:115%")} id="cnt" data-t="${TOK}">${nf(TOK)}</p><p ${R(1,"lab")}>tokens</p></div><p ${R(0,"sub after","font-size:4cqw;font-weight:600")}>${lvlOf(TOK)[3]}</p>`,{counter:true,share:true,dur:8000})}
-if(U?.output_tokens)card("swirl","livres",`<p ${R(0,"eb lime")}>Rien que les réponses de tes agents</p><p ${R(1,"num lime")}>${(U.books||U.output_tokens/750000).toLocaleString("fr-FR",{maximumFractionDigits:0})} ×</p><p ${R(2,"lab lime")}>Les Misérables</p><p ${R(3,"sub")}>${short(U.output_tokens)} de tokens écrits, à 750&nbsp;000 l’exemplaire.</p>`);
-if(U?.cache_share)card("purple","cache",`<p ${R(0,"eb")}>La mémoire de tes agents</p><p ${R(1,"num")}>${Math.round(U.cache_share*100)} %</p><p ${R(2,"lab")}>du contexte relu depuis le cache</p>${U.cache_savings_usd?`<p ${R(3,"sub")}>${nf(U.cache_savings_usd)} $ économisés.</p>`:""}`);
-if(U?.biggest)card("planet","pic",`<p ${R(0,"eb cor")}>Ton plus gros jour</p><p ${R(1,"num cor","font-size:17cqw")}>${esc(U.biggest.date)}</p><p ${R(2,"lab cor")}>${short(U.biggest.tokens)} de tokens</p>${U.daily?.length>4?`<div ${R(3,"cor")}>${barsH(U.daily,U.daily.indexOf(Math.max(...U.daily)),"thin")}</div><p ${R(4,"sub")}>Tes ${U.daily.length} derniers jours.</p>`:""}`);
+ card("sw3","riche",`<h2 ${R(0,"t tl lime")}>${S.richT}</h2><p ${R(1,"sub")}>${S.richS}</p>`,{dur:3500});
+ card("lv2","tokens",`<div id="cw" style="display:contents"><p ${R(0,"eb","font-size:6.4cqw")} id="adj">Hello, world</p><p ${R(0,"num","font-size:11cqw;font-stretch:115%")} id="cnt" data-t="${TOK}">${nf(TOK)}</p><p ${R(1,"lab")}>${S.tokens}</p></div><p ${R(0,"sub after","font-size:4cqw;font-weight:600")}>${lvlOf(TOK)[3]}</p>`,{counter:true,share:true,dur:8000})}
+if(U?.output_tokens)card("swirl","livres",`<p ${R(0,"eb lime")}>${S.booksEb}</p><p ${R(1,"num lime")}>${(U.books||U.output_tokens/750000).toLocaleString(LOC,{maximumFractionDigits:0})} ×</p><p ${R(2,"lab lime")}>${S.booksLab}</p><p ${R(3,"sub")}>${S.booksSub(short(U.output_tokens))}</p>`);
+if(U?.cache_share)card("purple","cache",`<p ${R(0,"eb")}>${S.cacheEb}</p><p ${R(1,"num")}>${S.pct(Math.round(U.cache_share*100))}</p><p ${R(2,"lab")}>${S.cacheLab}</p>${U.cache_savings_usd?`<p ${R(3,"sub")}>${S.cacheSub(S.usd(nf(U.cache_savings_usd)))}</p>`:""}`);
+if(U?.biggest)card("planet","pic",`<p ${R(0,"eb cor")}>${S.picEb}</p><p ${R(1,"num cor","font-size:17cqw")}>${esc(U.biggest.date)}</p><p ${R(2,"lab cor")}>${S.picLab(short(U.biggest.tokens))}</p>${U.daily?.length>4?`<div ${R(3,"cor")}>${barsH(U.daily,U.daily.indexOf(Math.max(...U.daily)),"thin")}</div><p ${R(4,"sub")}>${S.picSub(U.daily.length)}</p>`:""}`);
 if(peakH!=null){const night=peakH>=22||peakH<5,morn=peakH>=5&&peakH<10;
- card("rippleB","question",`<h2 ${R(0,"t tl lav")}>Nouvelle année, nouvelles habitudes ?</h2><p ${R(1,"sub")}>Réponse tout de suite.</p>`,{dur:3500});
- card("ripple2","minuit",`<div ${R(0,"","width:22cqw;height:22cqw;margin-bottom:3cqw")}>${badge("moon")}</div><p ${R(0,"eb lav")}>${night?"Oiseau de nuit ?":morn?"Lève-tôt ?":"Plutôt journée ?"}</p><p ${R(1,"num lav",`font-size:${peakH===0?20:26}cqw`)}>${hh(peakH)}</p>${(()=>{const H=T?.prompt_hours?.length?T.prompt_hours:G?.hours;return H?`<div ${R(2,"lav")}>${barsH(H,peakH)}${hourAxis}</div>`:""})()}<p ${R(3,"sub")}>${T?.prompt_hours?.length?"L'heure où tu écris le plus à tes agents.":"L'heure où tu commites le plus."}</p>`,{share:true})}
+ card("rippleB","question",`<h2 ${R(0,"t tl lav")}>${S.qT}</h2><p ${R(1,"sub")}>${S.qS}</p>`,{dur:3500});
+ card("ripple2","minuit",`<div ${R(0,"","width:22cqw;height:22cqw;margin-bottom:3cqw")}>${badge("moon")}</div><p ${R(0,"eb lav")}>${night?S.night:morn?S.morn:S.day}</p><p ${R(1,"num lav",`font-size:${peakH===0?20:26}cqw`)}>${hh(peakH)}</p>${(()=>{const H=T?.prompt_hours?.length?T.prompt_hours:G?.hours;return H?`<div ${R(2,"lav")}>${barsH(H,peakH)}${hourAxis}</div>`:""})()}<p ${R(3,"sub")}>${T?.prompt_hours?.length?S.hourT:S.hourG}</p>`,{share:true})}
 if(U?.sessions){const ag=(U.agents||[]).filter(a=>typeof a==="object");
- card("lv1","sessions",`<p ${R(0,"eb lav")}>Tu as lancé</p><p ${R(1,"num lav")}>${nf(U.sessions)}</p><p ${R(2,"lab lav")}>sessions d'agents</p>`);
- if(ag.length>1)card("rippleT","agents",`<h2 ${R(0,"eb cor")}>Tes agents préférés</h2><ol ${R(1,"list")}>${ag.slice(0,5).map((a,i)=>`<li><span class="i">${i+1}</span><div><strong>${esc(a.name)}</strong></div><em>${a.sessions!=null?Math.round(a.sessions/U.sessions*100)+" %":""}</em></li>`).join("")}</ol>`)}
-else if(U?.agents?.length>1)card("lv1","sessions",`<p ${R(0,"eb lav")}>Ton équipe d'agents</p><p ${R(1,"num lav")}>${U.agents.length}</p><h2 ${R(2,"t")}>${esc(U.agents.map(a=>a.name||a).join(", "))}</h2>`);
-const LG=T?.prompts?null:W0.logs;
-const PR=T?.prompts?T:LG?.prompts?LG:null;
-if(PR){card("glowc","prompts",`<p ${R(0,"eb cor")}>Tu as envoyé</p><p ${R(1,"num cor")}>${nf(PR.prompts)}</p><p ${R(2,"lab cor")}>prompts à tes agents</p>`);
- const tl=T?.tools||LG?.top_tools||[];
- if(PR.per_prompt)card("sw2","actions",`<p ${R(0,"eb lime")}>À chaque prompt, tes agents enchaînent</p><p ${R(1,"num lime")}>${PR.per_prompt.toLocaleString("fr-FR")}</p><p ${R(2,"lab lime")}>actions</p>${tl.length?`<ol ${R(3,"list")}>${tl.slice(0,4).map((t,i)=>`<li><span class="i">${i+1}</span><div><strong>${esc(t.name)}</strong></div><em>${nf(t.calls)}</em></li>`).join("")}</ol>`:""}`)}
-if(T?.run_hours)card("teal","runs",`<p ${R(0,"eb")}>Tes agents ont travaillé</p><p ${R(1,"num")}>${nf(T.run_hours)} h</p><p ${R(2,"lab")}>pendant que tu faisais autre chose</p><p ${R(3,"sub")}>Soit ${fr1(EQ.weeks)} semaines à temps plein.</p>`);
-if(LG?.files_edited)card("teal","runs",`<p ${R(0,"eb")}>Ton agent a touché à</p><p ${R(1,"num")}>${nf(LG.files_edited)}</p><p ${R(2,"lab")}>fichiers différents</p>`);
-if(T?.work_streak)card("sw1","seance",`<div ${R(0,"","width:34cqw;height:34cqw;margin-bottom:5cqw")}>${badge("ring",(()=>{const m=String(T.work_streak.time).match(/(\d+)\D+(\d+)/);return m?Math.min(99,Math.round((+m[1]*60+ +m[2])/14.4)):60})())}</div><p ${R(0,"eb lime")}>Ta plus longue séance non-stop</p><p ${R(1,"num lime","font-size:19cqw")}>${esc(T.work_streak.time)}</p><p ${R(2,"lab lime")}>sans jamais décrocher</p><p ${R(3,"sub")}>${lotr()||`Le ${esc(T.work_streak.date)}.`}</p>`,{share:true});
-else if(LG?.longest_h>=3)card("sw1","seance",`<p ${R(0,"eb lime")}>Ta plus longue session</p><p ${R(1,"num lime")}>${Math.round(LG.longest_h)} h</p><p ${R(2,"lab lime")}>d'affilée</p><p ${R(3,"sub")}>Le ${esc(LG.longest_date)}. On ne juge pas.</p>`,{share:true});
+ card("lv1","sessions",`<p ${R(0,"eb lav")}>${S.sessEb}</p><p ${R(1,"num lav")}>${nf(U.sessions)}</p><p ${R(2,"lab lav")}>${S.sessLab}</p>`);
+ if(ag.length>1)card("rippleT","agents",`<h2 ${R(0,"eb cor")}>${S.agentsT}</h2><ol ${R(1,"list")}>${ag.slice(0,5).map((a,i)=>`<li><span class="i">${i+1}</span><div><strong>${esc(a.name)}</strong></div><em>${a.sessions!=null?S.pct(Math.round(a.sessions/U.sessions*100)):""}</em></li>`).join("")}</ol>`)}
+else if(U?.agents?.length>1)card("lv1","sessions",`<p ${R(0,"eb lav")}>${S.teamEb}</p><p ${R(1,"num lav")}>${U.agents.length}</p><h2 ${R(2,"t")}>${esc(U.agents.map(a=>a.name||a).join(", "))}</h2>`);
+const LGS=T?.prompts?null:W0.logs;
+const PR=T?.prompts?T:LGS?.prompts?LGS:null;
+if(PR){card("glowc","prompts",`<p ${R(0,"eb cor")}>${S.prEb}</p><p ${R(1,"num cor")}>${nf(PR.prompts)}</p><p ${R(2,"lab cor")}>${S.prLab}</p>`);
+ const tl=T?.tools||LGS?.top_tools||[];
+ if(PR.per_prompt)card("sw2","actions",`<p ${R(0,"eb lime")}>${S.actEb}</p><p ${R(1,"num lime")}>${PR.per_prompt.toLocaleString(LOC)}</p><p ${R(2,"lab lime")}>${S.actLab}</p>${tl.length?`<ol ${R(3,"list")}>${tl.slice(0,4).map((t,i)=>`<li><span class="i">${i+1}</span><div><strong>${esc(t.name)}</strong></div><em>${nf(t.calls)}</em></li>`).join("")}</ol>`:""}`)}
+if(T?.run_hours)card("teal","runs",`<p ${R(0,"eb")}>${S.runEb}</p><p ${R(1,"num")}>${nf(T.run_hours)} h</p><p ${R(2,"lab")}>${S.runLab}</p><p ${R(3,"sub")}>${S.runSub(fr1(EQ.weeks))}</p>`);
+if(LGS?.files_edited)card("teal","runs",`<p ${R(0,"eb")}>${S.filesEb}</p><p ${R(1,"num")}>${nf(LGS.files_edited)}</p><p ${R(2,"lab")}>${S.filesLab}</p>`);
+if(T?.work_streak)card("sw1","seance",`<div ${R(0,"","width:34cqw;height:34cqw;margin-bottom:5cqw")}>${badge("ring",(()=>{const m=String(T.work_streak.time).match(/(\d+)\D+(\d+)/);return m?Math.min(99,Math.round((+m[1]*60+ +m[2])/14.4)):60})())}</div><p ${R(0,"eb lime")}>${S.seanceEb}</p><p ${R(1,"num lime","font-size:19cqw")}>${esc(T.work_streak.time)}</p><p ${R(2,"lab lime")}>${S.seanceLab}</p><p ${R(3,"sub")}>${lotr()||S.on(esc(T.work_streak.date))}</p>`,{share:true});
+else if(LGS?.longest_h>=3)card("sw1","seance",`<p ${R(0,"eb lime")}>${S.longEb}</p><p ${R(1,"num lime")}>${Math.round(LGS.longest_h)} h</p><p ${R(2,"lab lime")}>${S.longLab}</p><p ${R(3,"sub")}>${S.longSub(esc(LGS.longest_date))}</p>`,{share:true});
 if(G){
- card("purple","etincelles",`${place("term",4,13,34,-12,0)}${place("branch",64,11,28,10,1.2)}${place("heart",8,63,26,-8,2)}${place("mug",60,64,30,8,.6)}${place("bolt",40,80,18,14,1.6)}<h2 ${R(0,"t tl")}>Entre Claude et toi, ça faisait des étincelles</h2><p ${R(1,"sub")}>Alors, quel est ton statut de dev ?</p>`,{dur:4500});
- card("stars","statut",`<svg ${R(0,"","width:64cqw;height:50cqw")} viewBox="0 0 200 160" aria-hidden="true" id="docs"></svg><p ${R(1,"eb lav")}>Ton statut de dev</p><h2 ${R(2,"t tl lav")}>${esc(G.persona.title)}</h2><p ${R(3,"sub")}>${esc(G.persona.text)}</p>`,{share:true});
- card("lv2","commits",`<p ${R(0,"eb lime")}>Côté code</p><p ${R(1,"num lime")}>${nf(G.commits)}</p><p ${R(2,"lab lime")}>commits</p><p ${R(3,"sub")}>+${nf(G.lines_added)} lignes. Imprimées, une pile de ${cm(EQ.paper)} de papier.</p>`);
- card("planet","heure",`<p ${R(0,"eb lav")}>Ton heure de pointe pour commiter</p><p ${R(1,"num lav")}>${G.peak_hour} h</p><p ${R(2,"sub")}>${nf(G.night)} commits entre minuit et 5 h.</p>`);
+ card("purple","etincelles",`${place("term",4,13,34,-12,0)}${place("branch",64,11,28,10,1.2)}${place("heart",8,63,26,-8,2)}${place("mug",60,64,30,8,.6)}${place("bolt",40,80,18,14,1.6)}<h2 ${R(0,"t tl")}>${S.sparkT}</h2><p ${R(1,"sub")}>${S.sparkS}</p>`,{dur:4500});
+ card("stars","statut",`<svg ${R(0,"","width:64cqw;height:50cqw")} viewBox="0 0 200 160" aria-hidden="true" id="docs"></svg><p ${R(1,"eb lav")}>${S.statusEb}</p><h2 ${R(2,"t tl lav")}>${esc(G.persona.title)}</h2><p ${R(3,"sub")}>${esc(G.persona.text)}</p>`,{share:true});
+ card("lv2","commits",`<p ${R(0,"eb lime")}>${S.codeEb}</p><p ${R(1,"num lime")}>${nf(G.commits)}</p><p ${R(2,"lab lime")}>${S.commits}</p><p ${R(3,"sub")}>${S.codeSub(nf(G.lines_added),cm(EQ.paper))}</p>`);
+ card("planet","heure",`<p ${R(0,"eb lav")}>${S.peakEb}</p><p ${R(1,"num lav")}>${hh(G.peak_hour)}</p><p ${R(2,"sub")}>${S.peakSub(nf(G.night))}</p>`);
  const cur=G.streak.current,lon=G.streak.longest;
- card("sw2","serie",`<p ${R(0,"eb lime")}>${cur>=lon?"Ta série en cours":"Ta plus longue série"}</p><p ${R(1,"num lime")}>${lon} jours</p><p ${R(2,"lab lime")}>de commits d'affilée</p>${cur>=lon?`<p ${R(3,"sub")}>Et ça continue.</p>`:""}`);
+ card("sw2","serie",`<p ${R(0,"eb lime")}>${cur>=lon?S.streakCur:S.streakLong}</p><p ${R(1,"num lime")}>${S.days(lon)}</p><p ${R(2,"lab lime")}>${S.streakLab}</p>${cur>=lon?`<p ${R(3,"sub")}>${S.streakSub}</p>`:""}`);
  if(projs.length>=3){
-  card("dark","rebours",`<h2 ${R(0,"t tl cor")}>${nf(G.commits)} commits ont rythmé ton année</h2><p ${R(1,"sub")}>Mais un projet s'est démarqué. Place au compte à rebours.</p>`,{dur:4500});
-  [2,1].forEach(i=>card(i===1?"glowc":"dark","n"+(i+1),`<span ${R(0,"cv big")}>${cover(projs[i].name)}</span><p ${R(1,"eb")}>N° ${i+1}</p><h2 ${R(1,"t tl")}>${esc(projs[i].name)}</h2><p ${R(2,"sub")}>${nf(projs[i].commits)} commits</p>`,{dur:4500}));
-  card("sw1","n1",`<span ${R(0,"cv big")}>${cover(projs[0].name)}</span><p ${R(1,"eb")}>Ton projet préféré</p><h2 ${R(1,"t tl lime")}>${esc(projs[0].name)}</h2><p ${R(2,"sub")}>${Math.round(projs[0].commits/G.commits*100)} % de tes commits de l'année.</p>`);
-  card("lv3","top-projets",`<h2 ${R(0,"eb")}>Ton Top Projets</h2><ol ${R(1,"list covlist")}>${projs.slice(0,5).map((p,i)=>`<li><span class="i">${i+1}</span><span class="cv">${cover(p.name)}</span><div><strong>${esc(p.name)}</strong><small>${esc(p.desc)}</small></div></li>`).join("")}</ol>`);
+  card("dark","rebours",`<h2 ${R(0,"t tl cor")}>${S.cdT(nf(G.commits))}</h2><p ${R(1,"sub")}>${S.cdS}</p>`,{dur:4500});
+  [2,1].forEach(i=>card(i===1?"glowc":"dark","n"+(i+1),`<span ${R(0,"cv big")}>${cover(projs[i].name)}</span><p ${R(1,"eb")}>${S.no(i+1)}</p><h2 ${R(1,"t tl")}>${esc(projs[i].name)}</h2><p ${R(2,"sub")}>${S.nCommits(nf(projs[i].commits))}</p>`,{dur:4500}));
+  card("sw1","n1",`<span ${R(0,"cv big")}>${cover(projs[0].name)}</span><p ${R(1,"eb")}>${S.favProj}</p><h2 ${R(1,"t tl lime")}>${esc(projs[0].name)}</h2><p ${R(2,"sub")}>${S.projShare(S.pct(Math.round(projs[0].commits/G.commits*100)))}</p>`);
+  card("lv3","top-projets",`<h2 ${R(0,"eb")}>${S.topProj}</h2><ol ${R(1,"list covlist")}>${projs.slice(0,5).map((p,i)=>`<li><span class="i">${i+1}</span><span class="cv">${cover(p.name)}</span><div><strong>${esc(p.name)}</strong><small>${esc(p.desc)}</small></div></li>`).join("")}</ol>`);
  }
 }
 if(peakH!=null){
- card("portal","portail",`<h2 ${R(0,"t lime portal-t")}>Nous t'avons réservé un aller simple pour ton espace de dev</h2><p ${R(1,"sub portal-t")}>Siège du milieu, toutes nos excuses.</p>`,{dur:4500});
- card("teal","espace",`<div class="dream">${illu(peakH)}${illu(peakH)}</div><div><p ${R(0,"eb lime","font-size:3.6cqw;margin-bottom:2cqw")}>Ton espace de dev</p><h2 ${R(0,"t lime")}>${place_of(peakH)}</h2></div><p ${R(2,"sub")}>Légendaire.</p>`,{share:true,cls:"sc"})}
+ card("portal","portail",`<h2 ${R(0,"t lime portal-t")}>${S.portalT}</h2><p ${R(1,"sub portal-t")}>${S.portalS}</p>`,{dur:4500});
+ card("teal","espace",`<div class="dream">${illu(peakH)}${illu(peakH)}</div><div><p ${R(0,"eb lime","font-size:3.6cqw;margin-bottom:2cqw")}>${S.spaceEb}</p><h2 ${R(0,"t lime")}>${place_of(peakH)}</h2></div><p ${R(2,"sub")}>${S.legend}</p>`,{share:true,cls:"sc"})}
 const ml=models.length?models.map(m=>({name:m.name,v:m.tokens})):[];
 if(ml.length){const tot=U.total_tokens||ml.reduce((a,b)=>a+b.v,0);const n=U?.model_count||ml.length;const pc=v=>Math.max(1,Math.min(100,Math.round(v/tot*100)));
- card("purple","nmodeles",`<h2 ${R(0,"t tl lav")}>Tu as utilisé ${n} modèle${n>1?"s":""} cette année</h2><p ${R(1,"sub")}>Tes préférés t'attendent dans un booster.</p>`,{dur:3500});
- card("lv3","pack",`<div ${R(0,"bwrap")}><div class="booster"><span class="pk" style="--n:0"></span><span class="pk" style="--n:1"></span><span class="pk" style="--n:2"></span><div class="bb foil" style="clip-path:${zig("b")}"><h3>Ton Top Modèles</h3><div style="flex:1"></div><p>Cartes à collectionner</p><span class="v">WRAPPED ${Y}</span><span class="no">N° 1–${Math.min(5,ml.length)}</span></div><div class="bt foil" style="clip-path:${zig("t")}"></div></div></div><p ${R(1,"sub")} style="margin-top:4cqw">Ouverture du paquet…</p>`,{dur:6500});
- const holo=(m,i)=>`<div class="holo"><div class="art">${cover(m.name)}</div><h3>${esc(m.name)}</h3><div class="st"><div>Part des tokens<b>${pc(m.v)} %</b></div><div>Rang<b>${i+1} / ${n}</b></div></div><span class="v">WRAPPED ${Y}</span><span class="no">N° ${i+1}</span></div>`;
- [2,1].forEach(i=>{if(ml[i])card("stars","m"+(i+1),`<p ${R(0,"eb")}>N° ${i+1}</p><div ${R(1,"fan")}><span class="ghost"></span>${holo(ml[i],i)}</div>`,{dur:4500})});
- card("stars","modele",`${sparkles(16)}<p ${R(0,"eb lav")}>Ton modèle n° 1</p><div ${R(1,"fan")}><span class="ghost"></span>${holo(ml[0],0)}</div>`,{share:true});
- card("swirl","top-modeles",`<h2 ${R(0,"eb lav")}>Ton Top Modèles</h2><ol ${R(1,"list")}>${ml.slice(0,5).map((m,i)=>`<li><span class="i">${i+1}</span><div><strong>${esc(m.name)}</strong></div><em>${pc(m.v)} %</em></li>`).join("")}</ol>`)}
-if(G?.first){card("warp","encore",`<h2 ${R(0,"t tl lav")}>Oh, et encore une chose !</h2><p ${R(1,"sub")}>Retour à ton premier commit de l'année.</p>`,{dur:4000});
- card("lv4","depart",`${sparkles(10)}<p ${R(0,"eb lav")}>Le grand départ</p><p ${R(1,"num lav","font-size:19cqw")}>${esc(G.first.date)}</p><p ${R(2,"lab")}>à ${esc(G.first.time)}, dans ${esc(G.first.repo)}</p><p ${R(3,"sub")}>Tout est parti de là.</p>`)}
+ card("purple","nmodeles",`<h2 ${R(0,"t tl lav")}>${S.nModels(n)}</h2><p ${R(1,"sub")}>${S.nModelsS}</p>`,{dur:3500});
+ card("lv3","pack",`<div ${R(0,"bwrap")}><div class="booster"><span class="pk" style="--n:0"></span><span class="pk" style="--n:1"></span><span class="pk" style="--n:2"></span><div class="bb foil" style="clip-path:${zig("b")}"><h3>${S.topModels}</h3><div style="flex:1"></div><p>${S.collect}</p><span class="v">WRAPPED ${Y}</span><span class="no">${S.no("1–"+Math.min(5,ml.length))}</span></div><div class="bt foil" style="clip-path:${zig("t")}"></div></div></div><p ${R(1,"sub")} style="margin-top:4cqw">${S.opening}</p>`,{dur:6500});
+ const holo=(m,i)=>`<div class="holo"><div class="art">${cover(m.name)}</div><h3>${esc(m.name)}</h3><div class="st"><div>${S.share}<b>${S.pct(pc(m.v))}</b></div><div>${S.rank}<b>${i+1} / ${n}</b></div></div><span class="v">WRAPPED ${Y}</span><span class="no">${S.no(i+1)}</span></div>`;
+ [2,1].forEach(i=>{if(ml[i])card("stars","m"+(i+1),`<p ${R(0,"eb")}>${S.no(i+1)}</p><div ${R(1,"fan")}><span class="ghost"></span>${holo(ml[i],i)}</div>`,{dur:4500})});
+ card("stars","modele",`${sparkles(16)}<p ${R(0,"eb lav")}>${S.model1}</p><div ${R(1,"fan")}><span class="ghost"></span>${holo(ml[0],0)}</div>`,{share:true});
+ card("swirl","top-modeles",`<h2 ${R(0,"eb lav")}>${S.topModels}</h2><ol ${R(1,"list")}>${ml.slice(0,5).map((m,i)=>`<li><span class="i">${i+1}</span><div><strong>${esc(m.name)}</strong></div><em>${S.pct(pc(m.v))}</em></li>`).join("")}</ol>`)}
+if(G?.first){card("warp","encore",`<h2 ${R(0,"t tl lav")}>${S.oneMore}</h2><p ${R(1,"sub")}>${S.oneMoreS}</p>`,{dur:4000});
+ card("lv4","depart",`${sparkles(10)}<p ${R(0,"eb lav")}>${S.depEb}</p><p ${R(1,"num lav","font-size:19cqw")}>${esc(G.first.date)}</p><p ${R(2,"lab")}>${S.depLab(esc(G.first.time),esc(G.first.repo))}</p><p ${R(3,"sub")}>${S.depSub}</p>`)}
 card("ripple","fin",`<p ${R(0,"y26")}>${Y}</p>`,{dur:3000});
-card("ripple","wow",`<h2 ${R(0,"t tl lav")}>Wow, quelle année !</h2><p ${R(1,"sub")}>Maintenant, place à ton moment de gloire.</p>`,{dur:4000});
-const kp=[];if(TOK)kp.push(["Tokens",shortU(TOK)]);if(VAL)kp.push(["Valeur API",nf(VAL)+" $"]);if(PR)kp.push(["Prompts",nf(PR.prompts)]);else if(U?.sessions)kp.push(["Sessions",nf(U.sessions)]);if(T?.work_streak)kp.push(["Séance record",T.work_streak.time]);else if(T?.run_hours)kp.push(["Agents au travail",nf(T.run_hours)+" h"]);if(kp.length<4&&G)kp.push(["Commits",nf(G.commits)]);
+card("ripple","wow",`<h2 ${R(0,"t tl lav")}>${S.wow}</h2><p ${R(1,"sub")}>${S.wowS}</p>`,{dur:4000});
+const kp=[];if(TOK)kp.push([S.kTok,shortU(TOK)]);if(VAL)kp.push([S.kVal,S.usd(nf(VAL))]);if(PR)kp.push([S.kPr,nf(PR.prompts)]);else if(U?.sessions)kp.push([S.kSess,nf(U.sessions)]);if(T?.work_streak)kp.push([S.kRec,T.work_streak.time]);else if(T?.run_hours)kp.push([S.kRun,nf(T.run_hours)+" h"]);if(kp.length<4&&G)kp.push([S.kCom,nf(G.commits)]);
 const col=(t,a)=>a.length?`<div><h4>${t}</h4><ol>${a.slice(0,5).map((x,i)=>`<li><span>${i+1}</span>${esc(x)}</li>`).join("")}</ol></div>`:"";
 const banner=(()=>{let o="";for(let i=8;i>=0;i--)o+=`<ellipse cx="50" cy="54" rx="${10+i*9.5}" ry="${5+i*5.4}" fill="none" stroke="${[P.cor,P.lime,P.vio,P.cy,P.lime,P.blu][i%6]}" stroke-width="4.4"/>`;return `<svg viewBox="0 0 100 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="bl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><rect width="100" height="48" fill="#1e1e1e"/><g filter="url(#bl)">${o}</g><text x="50" y="29" text-anchor="middle" font-family="Anybody" font-weight="900" font-stretch="150%" font-size="13" fill="#fff">${esc(W0.name)}</text></svg>`})();
-card("none","recap",`<div ${R(0,"recap")}><div class="art">${banner}</div><div class="two">${col("Top projets",projs.map(p=>p.name))}${col("Top modèles",ml.map(m=>m.name))}${kp.slice(0,4).map(([a,b])=>`<div><h4>${a}</h4><div class="k">${esc(b)}</div></div>`).join("")}</div>${G?`<div><h4>Statut de dev</h4><div class="k kw">${esc(G.persona.title)}</div></div>`:""}<div class="ft"><span>CLAUDE WRAPPED ${Y}</span><span>Récap perso</span></div></div>`,{recap:true,share:true,dur:9000});
+card("none","recap",`<div ${R(0,"recap")}><div class="art">${banner}</div><div class="two">${col(S.topP,projs.map(p=>p.name))}${col(S.topM,ml.map(m=>m.name))}${kp.slice(0,4).map(([a,b])=>`<div><h4>${a}</h4><div class="k">${esc(b)}</div></div>`).join("")}</div>${G?`<div><h4>${S.status}</h4><div class="k kw">${esc(G.persona.title)}</div></div>`:""}<div class="ft"><span>CLAUDE WRAPPED ${Y}</span><span>${S.recapFt}</span></div></div>`,{recap:true,share:true,dur:9000});
 
 $("hdt").textContent="Claude Wrapped "+Y;
 /* vidéo : #reel=id:secondes,id:secondes… ne garde que ces cartes, dans cet ordre */
@@ -500,8 +609,8 @@ const DUR=C.map(c=>c.dur||7000);let cur=-1,t=0,last=0,paused=reduce,held=false,s
 const finalCount=()=>{const a=$("adj"),w=$("cw"),el=$("cnt");if(!a)return;const N=+el.dataset.t,q=lvlOf(N);el.textContent=nf(N);a.textContent=q[1];w.style.color=q[2]};
 /* le compteur grimpe en échelle logarithmique : chaque palier reste lisible un instant */
 const runCount=()=>{const el=$("cnt"),a=$("adj"),w=$("cw"),N=+el.dataset.t;cancelAnimationFrame(raf);if(reduce){finalCount();return}const t0=performance.now(),L=Math.log10(Math.max(N,10));const f=now=>{const k=Math.max(0,Math.min(1,(now-t0-400)/3800)),kk=1-Math.pow(1-k,1.7),v=k>=1?N:N>1e6?10**(6+(L-6)*kk):N*kk;el.textContent=nf(v);const q=lvlOf(v);a.textContent=q[1];w.style.color=q[2];if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
-const runTick=()=>{const el=$("dtk");if(!el)return;cancelAnimationFrame(raf2);const n=+el.dataset.to;if(reduce||!n){el.textContent=el.dataset.final;return}const t0=performance.now();const f=now=>{const k=Math.max(0,Math.min(1,(now-t0-700)/2000)),e=1-Math.pow(1-k,3);const d=new Date(Y,0,1+Math.round(n*e));el.textContent=`${d.getDate()===1?"1er":d.getDate()} ${MF[d.getMonth()]}`;if(k<1)raf2=requestAnimationFrame(f);else el.textContent=el.dataset.final};raf2=requestAnimationFrame(f)};
-const setPP=()=>{$("pp").setAttribute("aria-label",paused?"Lecture":"Pause");$("ppi").innerHTML=paused?'<path d="M5 3l10 6-10 6z"/>':'<rect x="4" y="3" width="3.5" height="12" rx="1"/><rect x="10.5" y="3" width="3.5" height="12" rx="1"/>';$("np").classList.toggle("playing",!paused)};
+const runTick=()=>{const el=$("dtk");if(!el)return;cancelAnimationFrame(raf2);const n=+el.dataset.to;if(reduce||!n){el.textContent=el.dataset.final;return}const t0=performance.now();const f=now=>{const k=Math.max(0,Math.min(1,(now-t0-700)/2000)),e=1-Math.pow(1-k,3);const d=new Date(Y,0,1+Math.round(n*e));el.textContent=dlong(d);if(k<1)raf2=requestAnimationFrame(f);else el.textContent=el.dataset.final};raf2=requestAnimationFrame(f)};
+const setPP=()=>{$("pp").setAttribute("aria-label",paused?S.play:S.pause);$("ppi").innerHTML=paused?'<path d="M5 3l10 6-10 6z"/>':'<rect x="4" y="3" width="3.5" height="12" rx="1"/><rect x="10.5" y="3" width="3.5" height="12" rx="1"/>';$("np").classList.toggle("playing",!paused)};
 const show=i=>{i=Math.max(0,Math.min(cards.length-1,i));if(i===cur)return;const prev=cur;cards.forEach(el=>el.classList.remove("in","out","tin","tout"));cards.forEach((el,j)=>el.classList.toggle("on",j===i));
  if(!reduce&&prev>=0&&i===prev+1){const A=cards[prev],B=cards[i];A.classList.add("on");
   if(C[i].tx){A.classList.add("tout");A.dataset.txo=C[i].tx;B.classList.add("tin");const ga=A.querySelector(".glow"),gb=B.querySelector(".glow");if(ga&&gb){const pa=ga.getAnimations()[0],na=gb.getAnimations()[0];if(pa&&na)na.currentTime=pa.currentTime}}
@@ -516,13 +625,13 @@ $("tl").addEventListener("click",tap(-1));$("tr").addEventListener("click",tap(1
 $("bp").addEventListener("click",()=>go(-1));$("bn").addEventListener("click",()=>go(1));$("back").addEventListener("click",()=>go(-1));
 $("pp").addEventListener("click",()=>{paused=!paused;setPP()});
 const toast=m=>{const e=$("toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1600)};
-const recapTxt=()=>`Mon Claude Wrapped ${Y} : `+kp.map(([a,b])=>`${a} ${b}`).join(", ")+(projs.length?`. Top projet : ${projs[0].name}`:"")+(ml.length?`. Modèle n° 1 : ${ml[0].name}`:"")+(G?`. Statut : ${G.persona.title}.`:".");
+const recapTxt=()=>S.recapTxt(Y,kp.map(([a,b])=>`${a} ${b}`).join(", "),projs[0]?.name,ml[0]?.name,G?.persona.title);
 let wasPaused=false;
 const exitShare=()=>{document.documentElement.classList.remove("share","solo");$("hdt").textContent="Claude Wrapped "+Y;paused=wasPaused;setPP();drawAll();fitAll()};
 const exitX=()=>{document.documentElement.classList.remove("xmode");xpEl.innerHTML="";paused=wasPaused;setPP()};
-$("shr").addEventListener("click",async e=>{e.stopPropagation();const xk=xmap[C[cur].k];if(xk&&XP[xk]){if(C[cur].recap){try{await navigator.clipboard.writeText(recapTxt())}catch(_){}}wasPaused=paused;paused=true;setPP();showX(xk);setTimeout(()=>document.addEventListener("click",exitX,{once:true}),100);return}if(C[cur].recap){try{await navigator.clipboard.writeText(recapTxt());toast("Récap copié")}catch(_){}}
+$("shr").addEventListener("click",async e=>{e.stopPropagation();const xk=xmap[C[cur].k];if(xk&&XP[xk]){if(C[cur].recap){try{await navigator.clipboard.writeText(recapTxt())}catch(_){}}wasPaused=paused;paused=true;setPP();showX(xk);setTimeout(()=>document.addEventListener("click",exitX,{once:true}),100);return}if(C[cur].recap){try{await navigator.clipboard.writeText(recapTxt());toast(S.copied)}catch(_){}}
  wasPaused=paused;paused=true;setPP();if(C[cur].counter)finalCount();if(C[cur].tick){cancelAnimationFrame(raf2);$("dtk").textContent=$("dtk").dataset.final}
- document.documentElement.classList.add("share","solo");$("hdt").textContent=soloTitle;drawAll();fitAll();setTimeout(()=>toast("Fais une capture d'écran, puis touche l'écran pour revenir"),50);
+ document.documentElement.classList.add("share","solo");$("hdt").textContent=soloTitle;drawAll();fitAll();setTimeout(()=>toast(S.capture),50);
  setTimeout(()=>document.addEventListener("click",exitShare,{once:true}),100)});
 document.addEventListener("keydown",e=>{if(document.documentElement.classList.contains("xmode")){if(e.key==="Escape")exitX();return}if(document.documentElement.classList.contains("solo")){if(e.key==="Escape")exitShare();return}if(e.key==="ArrowRight"){e.preventDefault();go(1)}else if(e.key==="ArrowLeft"){e.preventDefault();go(-1)}else if(e.key===" "){e.preventDefault();paused=!paused;setPP()}});
 const fr=$("frame");
@@ -534,31 +643,32 @@ const XC={cor:["#f39a8e","rgba(246,115,95,.55)"],lime:["#cdec74","rgba(198,240,7
 const initial=esc((W0.name||"?").trim()[0]||"?").toUpperCase();
 const foot=`<div class="xf"><i>${initial}</i><span>CLAUDE WRAPPED ${Y}</span></div>`;
 const mySc=()=>`<svg viewBox="0 22 90 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${scene(peakH??0).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</svg>`;
-const holoX=(m,i,n,pc)=>`<div class="holo"><div class="art">${cover(m.name)}</div><h3>${esc(m.name)}</h3><div class="st"><div>Part des tokens<b>${pc} %</b></div><div>Rang<b>${i+1} / ${n}</b></div></div><span class="v">WRAPPED ${Y}</span><span class="no">N° ${i+1}</span></div>`;
+const holoX=(m,i,n,pc)=>`<div class="holo"><div class="art">${cover(m.name)}</div><h3>${esc(m.name)}</h3><div class="st"><div>${S.share}<b>${S.pct(pc)}</b></div><div>${S.rank}<b>${i+1} / ${n}</b></div></div><span class="v">WRAPPED ${Y}</span><span class="no">${S.no(i+1)}</span></div>`;
 const XP={};
 {const n=U?.model_count||ml.length,tot=U?.total_tokens||ml.reduce((a,b)=>a+b.v,0)||1,pc=v=>Math.max(1,Math.min(100,Math.round(v/tot*100)));
- if(ml.length)XP.modele={pal:"lav",spec:[{x:.5,y:-.03,rx:.8,ry:.07,a:.5},{x:.5,y:1.81,rx:.8,ry:.08,a:.45}],html:`<div class="xb" style="justify-content:flex-start;padding-top:15cqw"><p class="xt">Ton modèle préféré</p><div class="xholo">${holoX(ml[0],0,n,pc(ml[0].v))}</div><p class="xs">Fidèle au poste.</p></div>`};
- if(ml.length>=3)XP["top-modeles"]={pal:"lav",spec:[{x:.5,y:-.03,rx:.8,ry:.06,a:.4},{x:0,y:1.75,rx:.35,ry:.12,a:.4}],html:`<div class="xb" style="justify-content:flex-start;padding-top:11cqw"><p class="xt">Ton Top Modèles</p><div class="xholos">${[[1,0,30,-5],[0,24,0,-2],[2,50,32,4]].map(([i,l,t,r])=>ml[i]?`<div style="left:${l}cqw;top:${t}cqw;transform:scale(.58) rotate(${r}deg);z-index:${i===0?3:1}">${holoX(ml[i],i,n,pc(ml[i].v))}</div>`:"").join("")}</div><ol class="xc" style="margin-top:2cqw">${ml.slice(0,5).map((m,i)=>`<li><span>${i+1}</span>${esc(m.name)}</li>`).join("")}</ol></div>`}}
-if(TOK)XP.tokens={pal:"lime",spec:[{x:.15,y:.04,rx:.45,ry:.13,a:.95,t:-.15},{x:.62,y:-.01,rx:.35,ry:.07,a:.75},{x:1,y:1.8,rx:.3,ry:.1,a:.3}],html:`<div class="xb"><p class="xt">Tes tokens de l'année</p><p class="xn">${shortU(TOK)}</p>${VAL?`<p class="xs"><b>${lvlOf(TOK)[3]}</b></p>`:""}</div>`};
-if(peakH!=null)XP.minuit={pal:"lav",spec:[{x:.5,y:-.02,r:.09,w:.028,a:.85,sx:2.6},{x:.5,y:-.02,r:.19,w:.03,a:.7,sx:2.6},{x:.5,y:-.04,rx:.12,ry:.04,a:.9},{x:.95,y:1.75,rx:.2,ry:.12,a:.3}],html:`<div class="xb"><p class="xt">Ton heure préférée</p><p class="xn">${hh(peakH)}</p>${(()=>{const H=T?.prompt_hours?.length?T.prompt_hours:G?.hours;return H?`<div style="margin:0 0 7cqw">${barsH(H,peakH)}${hourAxis}</div>`:""})()}<p class="xs">${hourFlavor(peakH)}</p></div>`};
-if(T?.work_streak)XP.seance={pal:"cor",spec:[{x:.88,y:.04,rx:.4,ry:.13,a:.9,t:.5},{x:.25,y:-.03,rx:.25,ry:.06,a:.6},{x:0,y:1.78,rx:.35,ry:.1,a:.35}],html:`<div class="xb"><p class="xt">Ta plus longue séance non-stop</p><p class="xn">${esc(T.work_streak.time)}</p><p class="xs">Le ${esc(T.work_streak.date).replace(/\.$/,"")}. Pense à boire de l’eau.</p></div>`};
-if(W0.first_chat){const d=parseFr(W0.first_chat.date);XP.debut={pal:"cor",spec:[{x:.5,y:.42,rx:.85,ry:.08,a:.9,t:.42},{x:.2,y:.08,rx:.3,ry:.07,a:.75},{x:.95,y:.12,rx:.2,ry:.06,a:.6}],html:`<div class="xb" style="justify-content:flex-start;padding-top:30cqw"><div class="xq">${cover(W0.first_chat.title)}</div><p class="xt lt" style="margin-top:8cqw">Ta première conversation de ${Y}</p><h2 class="xh" style="font-size:7.6cqw">${esc(W0.first_chat.title)}</h2><p class="xt" style="margin-top:6cqw">Le ${d?`${d.getDate()===1?"1er":d.getDate()} ${MF[d.getMonth()]}`:esc(W0.first_chat.date)}</p><p class="xs" style="margin-top:3cqw">Et tout a commencé comme ça.</p></div>`}}
-{const tl=T?.tools||W0.logs?.top_tools||[];if(tl.length>=3)XP.outils={pal:"lime",spec:[{x:.5,y:-.03,r:.18,w:.05,a:.75,sx:1.8},{x:.55,y:-.03,rx:.25,ry:.05,a:.6},{x:0,y:.9,rx:.07,ry:.45,a:.35},{x:1,y:1.8,rx:.2,ry:.12,a:.3}],html:`<div class="xb" style="justify-content:flex-start;padding-top:35cqw"><p class="xt">Tes outils préférés</p><ol class="xlist">${tl.slice(0,5).map((t,i)=>`<li><span>${i+1}</span><strong style="font-size:${[6.6,6,5.6,5.2,4.8][i]}cqw">${esc(t.name)}</strong></li>`).join("")}</ol>${TOOLF[tl[0].name]?`<p class="xs" style="margin-top:7cqw">${TOOLF[tl[0].name]}</p>`:""}</div>`}}
-if(G)XP.statut={pal:"lav",spec:[{x:.9,y:.05,rx:.4,ry:.25,a:.4},{x:.1,y:1.75,rx:.6,ry:.2,a:.45}],html:`<div class="xb" style="justify-content:space-between;padding-top:15cqw"><div><p class="xt lt">Ton statut de dev</p><h2 class="xh">${esc(G.persona.title)}</h2></div><svg viewBox="0 0 200 160" style="width:78cqw;height:62cqw" aria-hidden="true" class="xdocs"></svg><p class="xs">${esc(String(G.persona.text).split(" : ").pop()).replace(/^./,c=>c.toUpperCase())}</p></div>`};
-if(peakH!=null)XP.espace={pal:"lime",spec:[{x:0,y:-.02,rx:.35,ry:.08,a:.7},{x:1,y:1.75,rx:.4,ry:.12,a:.5}],html:`<div class="dream" style="top:25%;left:-2%;right:-2%">${illu(peakH)}${illu(peakH)}</div><div class="xb" style="justify-content:space-between;padding-top:15cqw"><div><p class="xt lt">Ton espace de dev</p><h2 class="xh" style="font-size:7.6cqw">${place_of(peakH)}</h2></div><p class="xs">Légendaire.</p></div>`};
-if(projs.length||ml.length)XP.recap={pal:"cor",spec:[{x:.5,y:.38,r:.31,w:.04,a:.85,sx:1.25},{x:.5,y:.38,r:.4,w:.03,a:.6,sx:1.25},{x:.08,y:.04,rx:.25,ry:.08,a:.55}],html:`<div class="xb xr"><div class="img objs">${place("term",6,8,40,-12,0)}${place("branch",60,6,30,10,0)}${place("heart",10,56,30,-8,0)}${place("mug",56,52,34,8,0)}${place("bolt",40,34,18,14,0)}<b>${esc(W0.name)}</b></div><div class="xg">${projs.length?`<div><h4>Top projets</h4><ol>${projs.slice(0,5).map((p,i)=>`<li><span>${i+1}</span>${esc(p.name)}</li>`).join("")}</ol></div>`:""}${ml.length?`<div><h4>Top modèles</h4><ol>${ml.slice(0,5).map((m,i)=>`<li><span>${i+1}</span>${esc(m.name)}</li>`).join("")}</ol></div>`:""}${TOK?`<div><h4>Tokens</h4><div class="k kb">${shortU(TOK)}</div></div>`:""}${G?`<div><h4>Statut de dev</h4><div class="k" style="font-size:5.6cqw">${esc(G.persona.title)}</div></div>`:""}</div></div>`};
+ if(ml.length)XP.modele={pal:"lav",spec:[{x:.5,y:-.03,rx:.8,ry:.07,a:.5},{x:.5,y:1.81,rx:.8,ry:.08,a:.45}],html:`<div class="xb" style="justify-content:flex-start;padding-top:15cqw"><p class="xt">${S.xModel}</p><div class="xholo">${holoX(ml[0],0,n,pc(ml[0].v))}</div><p class="xs">${S.xModelS}</p></div>`};
+ if(ml.length>=3)XP["top-modeles"]={pal:"lav",spec:[{x:.5,y:-.03,rx:.8,ry:.06,a:.4},{x:0,y:1.75,rx:.35,ry:.12,a:.4}],html:`<div class="xb" style="justify-content:flex-start;padding-top:11cqw"><p class="xt">${S.topModels}</p><div class="xholos">${[[1,0,30,-5],[0,24,0,-2],[2,50,32,4]].map(([i,l,t,r])=>ml[i]?`<div style="left:${l}cqw;top:${t}cqw;transform:scale(.58) rotate(${r}deg);z-index:${i===0?3:1}">${holoX(ml[i],i,n,pc(ml[i].v))}</div>`:"").join("")}</div><ol class="xc" style="margin-top:2cqw">${ml.slice(0,5).map((m,i)=>`<li><span>${i+1}</span>${esc(m.name)}</li>`).join("")}</ol></div>`}}
+if(TOK)XP.tokens={pal:"lime",spec:[{x:.15,y:.04,rx:.45,ry:.13,a:.95,t:-.15},{x:.62,y:-.01,rx:.35,ry:.07,a:.75},{x:1,y:1.8,rx:.3,ry:.1,a:.3}],html:`<div class="xb"><p class="xt">${S.xTok}</p><p class="xn">${shortU(TOK)}</p>${VAL?`<p class="xs"><b>${lvlOf(TOK)[3]}</b></p>`:""}</div>`};
+if(peakH!=null)XP.minuit={pal:"lav",spec:[{x:.5,y:-.02,r:.09,w:.028,a:.85,sx:2.6},{x:.5,y:-.02,r:.19,w:.03,a:.7,sx:2.6},{x:.5,y:-.04,rx:.12,ry:.04,a:.9},{x:.95,y:1.75,rx:.2,ry:.12,a:.3}],html:`<div class="xb"><p class="xt">${S.xHour}</p><p class="xn">${hh(peakH)}</p>${(()=>{const H=T?.prompt_hours?.length?T.prompt_hours:G?.hours;return H?`<div style="margin:0 0 7cqw">${barsH(H,peakH)}${hourAxis}</div>`:""})()}<p class="xs">${hourFlavor(peakH)}</p></div>`};
+if(T?.work_streak)XP.seance={pal:"cor",spec:[{x:.88,y:.04,rx:.4,ry:.13,a:.9,t:.5},{x:.25,y:-.03,rx:.25,ry:.06,a:.6},{x:0,y:1.78,rx:.35,ry:.1,a:.35}],html:`<div class="xb"><p class="xt">${S.xSeance}</p><p class="xn">${esc(T.work_streak.time)}</p><p class="xs">${S.xSeanceS(esc(T.work_streak.date).replace(/\.$/,""))}</p></div>`};
+if(W0.first_chat){const d=fcDate();XP.debut={pal:"cor",spec:[{x:.5,y:.42,rx:.85,ry:.08,a:.9,t:.42},{x:.2,y:.08,rx:.3,ry:.07,a:.75},{x:.95,y:.12,rx:.2,ry:.06,a:.6}],html:`<div class="xb" style="justify-content:flex-start;padding-top:30cqw"><div class="xq">${cover(W0.first_chat.title)}</div><p class="xt lt" style="margin-top:8cqw">${S.firstConv(Y)}</p><h2 class="xh" style="font-size:7.6cqw">${esc(W0.first_chat.title)}</h2><p class="xt" style="margin-top:6cqw">${S.on(d?dlong(d):esc(W0.first_chat.date)).replace(/\.$/,"")}</p><p class="xs" style="margin-top:3cqw">${S.xFirstS}</p></div>`}}
+{const tl=T?.tools||W0.logs?.top_tools||[];if(tl.length>=3)XP.outils={pal:"lime",spec:[{x:.5,y:-.03,r:.18,w:.05,a:.75,sx:1.8},{x:.55,y:-.03,rx:.25,ry:.05,a:.6},{x:0,y:.9,rx:.07,ry:.45,a:.35},{x:1,y:1.8,rx:.2,ry:.12,a:.3}],html:`<div class="xb" style="justify-content:flex-start;padding-top:35cqw"><p class="xt">${S.xTools}</p><ol class="xlist">${tl.slice(0,5).map((t,i)=>`<li><span>${i+1}</span><strong style="font-size:${[6.6,6,5.6,5.2,4.8][i]}cqw">${esc(t.name)}</strong></li>`).join("")}</ol>${TOOLF[tl[0].name]?`<p class="xs" style="margin-top:7cqw">${TOOLF[tl[0].name]}</p>`:""}</div>`}}
+if(G)XP.statut={pal:"lav",spec:[{x:.9,y:.05,rx:.4,ry:.25,a:.4},{x:.1,y:1.75,rx:.6,ry:.2,a:.45}],html:`<div class="xb" style="justify-content:space-between;padding-top:15cqw"><div><p class="xt lt">${S.statusEb}</p><h2 class="xh">${esc(G.persona.title)}</h2></div><svg viewBox="0 0 200 160" style="width:78cqw;height:62cqw" aria-hidden="true" class="xdocs"></svg><p class="xs">${esc(String(G.persona.text).split(/\s?: /).pop()).replace(/^./,c=>c.toUpperCase())}</p></div>`};
+if(peakH!=null)XP.espace={pal:"lime",spec:[{x:0,y:-.02,rx:.35,ry:.08,a:.7},{x:1,y:1.75,rx:.4,ry:.12,a:.5}],html:`<div class="dream" style="top:25%;left:-2%;right:-2%">${illu(peakH)}${illu(peakH)}</div><div class="xb" style="justify-content:space-between;padding-top:15cqw"><div><p class="xt lt">${S.spaceEb}</p><h2 class="xh" style="font-size:7.6cqw">${place_of(peakH)}</h2></div><p class="xs">${S.legend}</p></div>`};
+if(projs.length||ml.length)XP.recap={pal:"cor",spec:[{x:.5,y:.38,r:.31,w:.04,a:.85,sx:1.25},{x:.5,y:.38,r:.4,w:.03,a:.6,sx:1.25},{x:.08,y:.04,rx:.25,ry:.08,a:.55}],html:`<div class="xb xr"><div class="img objs">${place("term",6,8,40,-12,0)}${place("branch",60,6,30,10,0)}${place("heart",10,56,30,-8,0)}${place("mug",56,52,34,8,0)}${place("bolt",40,34,18,14,0)}<b>${esc(W0.name)}</b></div><div class="xg">${projs.length?`<div><h4>${S.topP}</h4><ol>${projs.slice(0,5).map((p,i)=>`<li><span>${i+1}</span>${esc(p.name)}</li>`).join("")}</ol></div>`:""}${ml.length?`<div><h4>${S.topM}</h4><ol>${ml.slice(0,5).map((m,i)=>`<li><span>${i+1}</span>${esc(m.name)}</li>`).join("")}</ol></div>`:""}${TOK?`<div><h4>${S.kTok}</h4><div class="k kb">${shortU(TOK)}</div></div>`:""}${G?`<div><h4>${S.status}</h4><div class="k" style="font-size:5.6cqw">${esc(G.persona.title)}</div></div>`:""}</div></div>`};
 if(projs.length&&ml.length){const tot=U?.total_tokens||1,ag=(U?.agents||[]).filter(a=>typeof a==="object"),tl=T?.tools||[];
- XP.favoris={pal:"lav",spec:[{x:.5,y:.36,r:.3,w:.05,a:.85,sx:1.5},{x:.5,y:.36,r:.44,w:.045,a:.7,sx:1.5}],html:`<div class="xb xr"><div class="coll"><div style="left:4cqw;top:30cqw;width:36cqw;height:36cqw">${cover(W0.first_chat?.title||"début")}</div><div style="left:20cqw;top:0;width:36cqw;height:36cqw">${cover(projs[0].name)}</div><div style="left:50cqw;top:10cqw;width:34cqw;height:34cqw;border-radius:50%;overflow:hidden">${cover(ml[0].name)}</div><div style="left:38cqw;top:36cqw;width:34cqw;height:34cqw">${cover(projs[1]?.name||"projet")}</div></div><div class="xg"><div><h4>Projet préféré</h4><div class="k">${esc(projs[0].name)}</div><p>${G?`<b>${Math.round(projs[0].commits/G.commits*100)} %</b> de tes commits`:""}</p></div><div><h4>Modèle préféré</h4><div class="k">${esc(ml[0].name)}</div><p><b>${Math.round(ml[0].v/tot*100)} %</b> de tes tokens</p></div>${ag[0]?`<div><h4>Agent préféré</h4><div class="k">${esc(ag[0].name)}</div><p>${ag[0].sessions?`<b>${nf(ag[0].sessions)}</b> sessions`:""}</p></div>`:""}${tl[0]?`<div><h4>Outil préféré</h4><div class="k">${esc(tl[0].name)}</div><p><b>${nf(tl[0].calls)}</b> appels</p></div>`:""}</div></div>`}}
-if(EQ.books)XP.livres={pal:"lime",spec:[{x:.85,y:.02,rx:.45,ry:.12,a:.9,t:.3},{x:.05,y:1.8,rx:.35,ry:.1,a:.35}],html:`<div class="xb"><div style="width:46cqw">${obj("books")}</div><p class="xt" style="margin-top:6cqw">Rien que les réponses de tes agents</p><p class="xn" style="margin:4cqw 0 1cqw">${Math.round(EQ.books)}&nbsp;×</p><p class="xh" style="margin:0 0 6cqw">Les Misérables</p><p class="xs">Victor Hugo n’a qu’à bien se tenir.</p></div>`};
-if(EQ.weeks)XP.semaines={pal:"lav",spec:[{x:.1,y:.03,rx:.4,ry:.1,a:.85,t:-.3},{x:.95,y:1.7,rx:.3,ry:.15,a:.35}],html:`<div class="xb"><div style="width:42cqw">${obj("cal")}</div><p class="xt" style="margin-top:6cqw">Tes agents ont bossé</p><p class="xn" style="margin:4cqw 0 1cqw">${fr1(EQ.weeks)}</p><p class="xh" style="margin:0 0 6cqw">semaines à temps plein</p><p class="xs">Sans pause café ni réunion.</p></div>`};
-if(EQ.paper)XP.papier={pal:"cor",spec:[{x:.9,y:.05,rx:.4,ry:.12,a:.9,t:.5},{x:0,y:1.78,rx:.3,ry:.1,a:.35}],html:`<div class="xb"><div style="width:40cqw">${obj("paper")}</div><p class="xt" style="margin-top:6cqw">Si tu imprimais ton code</p><p class="xn" style="margin:4cqw 0 1cqw">${cm(EQ.paper)}</p><p class="xh" style="margin:0 0 6cqw">de papier empilé</p><p class="xs">Les arbres te remercient.</p></div>`};
-if(EQ.lotr>=1&&T?.work_streak)XP.anneaux={pal:"lime",spec:[{x:.5,y:-.02,r:.13,w:.035,a:.75,sx:2.2},{x:.5,y:-.02,r:.26,w:.035,a:.6,sx:2.2},{x:.9,y:1.75,rx:.35,ry:.12,a:.4}],html:`<div class="xb"><div style="width:52cqw">${obj("ring")}</div><p class="xt" style="margin-top:4cqw">Tes ${esc(T.work_streak.time)} non&#8209;stop, c’est</p><p class="xn" style="margin:4cqw 0 1cqw">${fr1(EQ.lotr)}&nbsp;×</p><p class="xh" style="margin:0 0 6cqw;font-size:7cqw">le Seigneur des anneaux en version longue</p><p class="xs">Un prompt pour les gouverner tous.</p></div>`};
+ XP.favoris={pal:"lav",spec:[{x:.5,y:.36,r:.3,w:.05,a:.85,sx:1.5},{x:.5,y:.36,r:.44,w:.045,a:.7,sx:1.5}],html:`<div class="xb xr"><div class="coll"><div style="left:4cqw;top:30cqw;width:36cqw;height:36cqw">${cover(W0.first_chat?.title||S.begin)}</div><div style="left:20cqw;top:0;width:36cqw;height:36cqw">${cover(projs[0].name)}</div><div style="left:50cqw;top:10cqw;width:34cqw;height:34cqw;border-radius:50%;overflow:hidden">${cover(ml[0].name)}</div><div style="left:38cqw;top:36cqw;width:34cqw;height:34cqw">${cover(projs[1]?.name||S.project)}</div></div><div class="xg"><div><h4>${S.favP}</h4><div class="k">${esc(projs[0].name)}</div><p>${G?`<b>${S.pct(Math.round(projs[0].commits/G.commits*100))}</b>${S.ofCommits}`:""}</p></div><div><h4>${S.favM}</h4><div class="k">${esc(ml[0].name)}</div><p><b>${S.pct(Math.round(ml[0].v/tot*100))}</b>${S.ofTokens}</p></div>${ag[0]?`<div><h4>${S.favA}</h4><div class="k">${esc(ag[0].name)}</div><p>${ag[0].sessions?`<b>${nf(ag[0].sessions)}</b>${S.sessions}`:""}</p></div>`:""}${tl[0]?`<div><h4>${S.favT}</h4><div class="k">${esc(tl[0].name)}</div><p><b>${nf(tl[0].calls)}</b>${S.calls}</p></div>`:""}</div></div>`}}
+if(EQ.books)XP.livres={pal:"lime",spec:[{x:.85,y:.02,rx:.45,ry:.12,a:.9,t:.3},{x:.05,y:1.8,rx:.35,ry:.1,a:.35}],html:`<div class="xb"><div style="width:46cqw">${obj("books")}</div><p class="xt" style="margin-top:6cqw">${S.booksEb}</p><p class="xn" style="margin:4cqw 0 1cqw">${Math.round(EQ.books)}&nbsp;×</p><p class="xh" style="margin:0 0 6cqw">${S.booksLab}</p><p class="xs">${S.xBooksS}</p></div>`};
+if(EQ.weeks)XP.semaines={pal:"lav",spec:[{x:.1,y:.03,rx:.4,ry:.1,a:.85,t:-.3},{x:.95,y:1.7,rx:.3,ry:.15,a:.35}],html:`<div class="xb"><div style="width:42cqw">${obj("cal")}</div><p class="xt" style="margin-top:6cqw">${S.xWeeksT}</p><p class="xn" style="margin:4cqw 0 1cqw">${fr1(EQ.weeks)}</p><p class="xh" style="margin:0 0 6cqw">${S.xWeeksH}</p><p class="xs">${S.xWeeksS}</p></div>`};
+if(EQ.paper)XP.papier={pal:"cor",spec:[{x:.9,y:.05,rx:.4,ry:.12,a:.9,t:.5},{x:0,y:1.78,rx:.3,ry:.1,a:.35}],html:`<div class="xb"><div style="width:40cqw">${obj("paper")}</div><p class="xt" style="margin-top:6cqw">${S.xPaperT}</p><p class="xn" style="margin:4cqw 0 1cqw">${cm(EQ.paper)}</p><p class="xh" style="margin:0 0 6cqw">${S.xPaperH}</p><p class="xs">${S.xPaperS}</p></div>`};
+if(EQ.lotr>=1&&T?.work_streak)XP.anneaux={pal:"lime",spec:[{x:.5,y:-.02,r:.13,w:.035,a:.75,sx:2.2},{x:.5,y:-.02,r:.26,w:.035,a:.6,sx:2.2},{x:.9,y:1.75,rx:.35,ry:.12,a:.4}],html:`<div class="xb"><div style="width:52cqw">${obj("ring")}</div><p class="xt" style="margin-top:4cqw">${S.xLotrT(esc(T.work_streak.time))}</p><p class="xn" style="margin:4cqw 0 1cqw">${fr1(EQ.lotr)}&nbsp;×</p><p class="xh" style="margin:0 0 6cqw;font-size:7cqw">${S.xLotrH}</p><p class="xs">${S.xLotrS}</p></div>`};
 const XK=Object.keys(XP);
 const xmap={livres:"livres",runs:"semaines",commits:"papier",recap:"recap",tokens:"tokens",minuit:"minuit",seance:"seance",statut:"statut",espace:"espace",modele:"modele","top-modeles":"top-modeles",debut:"debut",actions:"outils"};
 const xpEl=document.createElement("div");xpEl.className="xp";xpEl.setAttribute("aria-hidden","true");$("frame").appendChild(xpEl);
 const fitX=()=>xpEl.querySelectorAll(".xn,.xh,.xg .k,.xlist strong").forEach(el=>{if(!("fs" in el.dataset))el.dataset.fs=el.style.fontSize||"";el.style.fontSize=el.dataset.fs;let fs=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&n<30){fs*=.94;el.style.fontSize=fs+"px";n++}});
 const showX=k=>{const s=XP[k];if(!s)return false;const c=XC[s.pal];xpEl.style.setProperty("--x",c[0]);xpEl.style.setProperty("--xg",c[1]);xpEl.innerHTML=`<canvas></canvas>${s.html}${foot}`;const dd=xpEl.querySelector(".xdocs");if(dd&&docs)dd.innerHTML=docs.innerHTML;document.documentElement.classList.add("xmode");lava(xpEl.querySelector("canvas"),s.pal,s.spec,hash(k)%7);fitX();return true};
-const soloTitle=`Claude Wrapped ${Y} ${/^[aeiouyhéèêàâîôû]/i.test(W0.name)?"d'":"de "}${W0.name}`;
+const soloTitle=S.solo(Y,W0.name);
+$("shr").textContent=S.shareBtn;[["bp",S.prev],["back",S.prev],["tl",S.prev],["bn",S.next],["tr",S.next]].forEach(([id,l])=>$(id).setAttribute("aria-label",l));
 const ready=()=>{const f=()=>{fitAll();document.documentElement.dataset.ready="1"};document.fonts&&document.fonts.ready?document.fonts.ready.then(f):f()};
 const sh=(location.hash.match(/^#(share|reel)-([a-z0-9-]+)$/)||[]);
 if(sh[1])document.documentElement.dataset.k=sh[2];
