@@ -8,12 +8,31 @@ Usage:
       --exclude secret-client-repo --first-chat "2026-01-13|Écrire un script de sauvegarde" --out stats.json
 
 Every input is optional except --name: cards without data are simply not shown.
-ccusage exports come from `npx -y ccusage@latest daily --json` on each machine where agents run.
+--usage takes ccusage-shaped files: `npx -y ccusage@latest daily --json`, claude_logs_stats.py --usage-out or
+codex_logs_stats.py --usage-out. All usage sources are summed: never pass two sources for the same logs.
+--lang sets the language of the page, the posters and the dates written here (en by default).
 """
 import argparse, collections, datetime as dt, json, re
 
-MONTHS = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
-DAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+MONTHS = {"fr": ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
+          "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
+DAYS = {"fr": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
+        "en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]}
+LANG = "en"
+PERSONA = {
+    "fr": [("L'architecte qui documente", "Tu aimes poser les choses par écrit : {docs} commits de doc contre {feat} de fonctionnalités."),
+           ("Le gardien des tests", "{test} commits de tests. Rien ne passe sans filet."),
+           ("Le pompier de service", "{fix} correctifs contre {feat} nouveautés. Tu éteins les feux avant qu'ils prennent."),
+           ("Le jardinier du code", "Refactors et ménage à la pelle. Ton code ressort toujours plus propre."),
+           ("Le noctambule", "{night} % de tes commits partent entre minuit et 5 h."),
+           ("Le bâtisseur", "{total} commits, et toujours une nouvelle brique à poser.")],
+    "en": [("The documenting architect", "You like writing things down: {docs} docs commits versus {feat} feature commits."),
+           ("The test keeper", "{test} test commits. Nothing ships without a safety net."),
+           ("The firefighter on call", "{fix} fixes versus {feat} new features. You put fires out before they spread."),
+           ("The code gardener", "Refactors and cleanup by the shovelful. Your code always comes out cleaner."),
+           ("The night owl", "{night}% of your commits land between midnight and 5 a.m."),
+           ("The builder", "{total} commits, and always another brick to lay.")],
+}
 AGENTS = {"claude": "Claude Code", "codex": "Codex", "antigravity": "Antigravity", "gemini": "Gemini CLI",
           "opencode": "OpenCode", "amp": "Amp", "cursor": "Cursor"}
 TYPES = ["feat", "fix", "docs", "test", "refactor", "chore", "build", "ci", "perf", "style", "adr"]
@@ -41,12 +60,15 @@ def pretty_model(m):
     return re.sub(r"(\d{8})$", "", name).strip()
 
 
-def fr_date(d):
-    return f"{d.day} {MONTHS[d.month - 1]}" if d.day != 1 else f"1er {MONTHS[d.month - 1]}"
+def fmt_date(d):
+    m = MONTHS[LANG][d.month - 1]
+    if LANG == "en":
+        return f"{m} {d.day}"
+    return f"{d.day} {m}" if d.day != 1 else f"1er {m}"
 
 
-def fr_time(t):
-    return f"{t.hour} h {t.minute:02d}"
+def fmt_time(t):
+    return f"{t.hour} h {t.minute:02d}" if LANG == "fr" else f"{t.hour}:{t.minute:02d}"
 
 
 def persona(types, night_share, claude_share, total):
@@ -54,17 +76,19 @@ def persona(types, night_share, claude_share, total):
     sh = {k: v / typed for k, v in types.items()}
     docs, feat, fix = types.get("docs", 0), types.get("feat", 0), types.get("fix", 0)
     if docs >= feat and sh.get("docs", 0) >= .18:
-        return ("L'architecte qui documente",
-                f"Tu aimes poser les choses par écrit : {docs} commits de doc contre {feat} de fonctionnalités.")
-    if sh.get("test", 0) >= .15:
-        return ("Le gardien des tests", f"{types['test']} commits de tests. Rien ne passe sans filet.")
-    if fix > feat and fix >= 20:
-        return ("Le pompier de service", f"{fix} correctifs contre {feat} nouveautés. Tu éteins les feux avant qu'ils prennent.")
-    if sh.get("refactor", 0) + sh.get("chore", 0) >= .25:
-        return ("Le jardinier du code", "Refactors et ménage à la pelle. Ton code ressort toujours plus propre.")
-    if night_share >= .25:
-        return ("Le noctambule", f"{round(night_share * 100)} % de tes commits partent entre minuit et 5 h.")
-    return ("Le bâtisseur", f"{total} commits, et toujours une nouvelle brique à poser.")
+        i = 0
+    elif sh.get("test", 0) >= .15:
+        i = 1
+    elif fix > feat and fix >= 20:
+        i = 2
+    elif sh.get("refactor", 0) + sh.get("chore", 0) >= .25:
+        i = 3
+    elif night_share >= .25:
+        i = 4
+    else:
+        i = 5
+    t, txt = PERSONA[LANG][i]
+    return t, txt.format(docs=docs, feat=feat, fix=fix, test=types.get("test", 0), night=round(night_share * 100), total=total)
 
 
 def git_stats(commits, year, groups, descs, exclude):
@@ -115,7 +139,7 @@ def git_stats(commits, year, groups, descs, exclude):
     claude = [c for c in cs if any("claude" in x.lower() for x in c["coauthors"]) or c["author"].lower() == "claude"]
     cm = collections.Counter(c["t"].strftime("%Y-%m") for c in claude)
     allm = sorted({c["t"].strftime("%Y-%m") for c in cs})
-    months = [[MONTHS[int(m[5:]) - 1].capitalize(), cm.get(m, 0)] for m in allm][-8:] if claude else []
+    months = [[MONTHS[LANG][int(m[5:]) - 1].capitalize(), cm.get(m, 0)] for m in allm][-8:] if claude else []
     cmod = collections.Counter()
     for c in claude:
         for x in c["coauthors"]:
@@ -132,12 +156,12 @@ def git_stats(commits, year, groups, descs, exclude):
     return {
         "commits": len(cs), "repos": len({c["repo"] for c in cs}), "active_days": len(days),
         "lines_added": sum(c.get("add", 0) for c in cs), "lines_deleted": sum(c.get("del", 0) for c in cs),
-        "first": {"date": fr_date(first["t"]), "time": fr_time(first["t"]), "repo": first["proj"]},
+        "first": {"date": fmt_date(first["t"]), "time": fmt_time(first["t"]), "repo": first["proj"]},
         "hours": hours, "peak_hour": hours.index(max(hours)), "night": night,
-        "latest": {"date": fr_date(late["t"]), "time": fr_time(late["t"]), "repo": late["proj"]},
-        "weekday": DAYS[wd.most_common(1)[0][0]],
-        "streak": {"longest": best, "from": fr_date(bs), "to": fr_date(be), "current": run},
-        "busiest": {"count": top_day, "dates": [fr_date(x) for x in busiest[:3]]},
+        "latest": {"date": fmt_date(late["t"]), "time": fmt_time(late["t"]), "repo": late["proj"]},
+        "weekday": DAYS[LANG][wd.most_common(1)[0][0]],
+        "streak": {"longest": best, "from": fmt_date(bs), "to": fmt_date(be), "current": run},
+        "busiest": {"count": top_day, "dates": [fmt_date(x) for x in busiest[:3]]},
         "types": dict(types), "persona": {"title": p[0], "text": p[1]},
         "projects": [{"name": n, "commits": v, "desc": descs.get(n, "")} for n, v in proj.most_common(9)],
         "claude": {"commits": len(claude), "months": months,
@@ -192,7 +216,7 @@ def finalize_usage(raws):
     if not total:
         return None
     ds = sorted(by_day)
-    D = lambda s: fr_date(dt.date.fromisoformat(s))
+    D = lambda s: fmt_date(dt.date.fromisoformat(s))
     a, b = dt.date.fromisoformat(ds[0]), dt.date.fromisoformat(ds[-1])
     daily = []
     while a <= b:
@@ -203,7 +227,7 @@ def finalize_usage(raws):
         mods[pretty_model(k)] += v
     u = {"total_tokens": total, "output_tokens": out, "cache_share": round(cache / total, 3),
          "start": D(ds[0]), "end": D(ds[-1]), "days": len(ds),
-         "biggest": {"date": D(big), "tokens": by_day[big]}, "daily": daily[-90:],
+         "biggest": {"date": D(big), "tokens": by_day[big]}, "daily": daily[-90:], "by_day": dict(sorted(by_day.items())),
          "models": [{"name": n, "tokens": v} for n, v in mods.most_common(5)], "model_count": len(by_model),
          "agents": sorted(agents), "books": round(out / 750000, 1)}
     if cost:
@@ -230,7 +254,7 @@ def logs_stats(files):
         tools.update(x.get("tools", {}))
     busiest = max((x.get("busiest_prompt_day") or [None, 0] for x in L), key=lambda b: b[1])
     longest = max(L, key=lambda x: x.get("longest_session_h", 0))
-    D = lambda s: fr_date(dt.date.fromisoformat(s)) if s else None
+    D = lambda s: fmt_date(dt.date.fromisoformat(s)) if s else None
     starts = [x["start"] for x in L if x.get("start")]
     ends = [x["end"] for x in L if x.get("end")]
     prompts = sum(x.get("prompts", 0) for x in L)
@@ -254,7 +278,7 @@ def hm(hours):
     h = int(hours); m = round((hours - h) * 60)
     if m == 60:
         h, m = h + 1, 0
-    return f"{h} h {m:02d}"
+    return f"{h} h {m:02d}" if LANG == "fr" else f"{h}h {m:02d}m"
 
 
 def merge_t3(ds):
@@ -282,7 +306,7 @@ def merge_t3(ds):
 
 def t3_stats(d):
     """Map one merged t3-stats.json to activity stats (usage is handled by finalize_usage)."""
-    D = lambda s: fr_date(dt.date.fromisoformat(s)) if s else None
+    D = lambda s: fmt_date(dt.date.fromisoformat(s)) if s else None
     tc = d.get("tool_calls") or {}
     since = d.get("activity_since")
     pbd = d.get("prompts_by_day") or {}
@@ -306,7 +330,7 @@ def t3_stats(d):
         "longest_thread": {"items": lt.get("items"), "date": D(lt.get("date"))} if lt.get("items") else None,
         "work_streak": {"time": hm(ws["hours"]), "date": D(ws.get("date"))} if ws.get("hours") else None,
         "prompt_hours": hours, "peak_prompt_hour": hours.index(max(hours)) if hours and max(hours) else None,
-        "weekday": DAYS[wk.index(max(wk))] if wk and max(wk) else None,
+        "weekday": DAYS[LANG][wk.index(max(wk))] if wk and max(wk) else None,
         "busiest": {"date": D(bd[0]), "prompts": bd[1]} if bd else None,
     }
 
@@ -323,13 +347,17 @@ def main():
     ap.add_argument("--usage-manual", help="JSON file with totals read from a dashboard (T3, console...); its keys override the ccusage figures")
     ap.add_argument("--logs", action="append", default=[], help="output of claude_logs_stats.py, one per machine")
     ap.add_argument("--t3", action="append", default=[], help="t3-stats.json produced on a T3 Code machine; repeatable")
-    ap.add_argument("--estimate", help="estimate.json for a full-year card (see SKILL.md); always shown as an estimate")
+    ap.add_argument("--estimate", help="estimate.json from estimate.py: its total replaces the measured one on the page")
+    ap.add_argument("--chat", help="chat-stats.json from claude_export_stats.py (claude.ai conversations, no tokens)")
+    ap.add_argument("--lang", choices=["en", "fr"], default="en")
     ap.add_argument("--first-chat", help='"YYYY-MM-DD|title of the first conversation of the year"')
     ap.add_argument("--out", default="stats.json")
     a = ap.parse_args()
+    global LANG
+    LANG = a.lang
     groups = {g.split("=", 1)[0].strip(): [x.strip() for x in g.split("=", 1)[1].split(",")] for g in a.group}
     descs = {g.split("=", 1)[0].strip(): g.split("=", 1)[1].strip() for g in a.desc}
-    st = {"name": a.name, "year": a.year}
+    st = {"name": a.name, "year": a.year, "lang": a.lang}
     if a.git:
         st["git"] = git_stats(json.load(open(a.git)), a.year, groups, descs, set(a.exclude))
     raws = []
@@ -344,12 +372,12 @@ def main():
     if raws:
         st["usage"] = finalize_usage(raws)
         if a.t3:
-            st["usage"]["source"] = "T3 Code" + (" et ccusage" if a.usage else "")
+            st["usage"]["source"] = "T3 Code" + (" + ccusage" if a.usage else "")
     if a.usage_manual:
         man = json.load(open(a.usage_manual))
         u = st.get("usage") or {}
         if any(k in man for k in ("total_tokens", "start", "end")):
-            for k in ("biggest", "daily", "days"):
+            for k in ("biggest", "daily", "days", "by_day"):
                 u.pop(k, None)
         u.update(man)
         if u.get("output_tokens"):
@@ -369,11 +397,18 @@ def main():
             t["peak_prompt_hour"] = t["prompt_hours"].index(max(t["prompt_hours"]))
     if a.estimate:
         st["estimate"] = json.load(open(a.estimate))
+    if a.chat:
+        c = json.load(open(a.chat))
+        bm = max((c.get("by_month") or {}).items(), key=lambda kv: kv[1], default=None)
+        bd = c.get("busiest_day") or {}
+        st["chat"] = {"conversations": c.get("conversations"), "messages": (c.get("human_messages") or 0) + (c.get("assistant_messages") or 0),
+                      "busiest_month": {"month": bm[0], "messages": bm[1]} if bm else None,
+                      "busiest_day": {"date": fmt_date(dt.date.fromisoformat(bd["date"])), "messages": bd.get("messages")} if bd.get("date") else None}
     if a.first_chat:
         d, t = a.first_chat.split("|", 1)
-        st["first_chat"] = {"date": fr_date(dt.date.fromisoformat(d.strip())), "title": t.strip()}
+        st["first_chat"] = {"date": fmt_date(dt.date.fromisoformat(d.strip())), "iso": d.strip(), "title": t.strip()}
     json.dump(st, open(a.out, "w"), ensure_ascii=False, indent=1)
-    print(json.dumps({k: (v if not isinstance(v, dict) else {kk: vv for kk, vv in v.items() if kk not in ("grid", "hours", "daily", "types")}) for k, v in st.items()}, ensure_ascii=False, indent=1))
+    print(json.dumps({k: (v if not isinstance(v, dict) else {kk: vv for kk, vv in v.items() if kk not in ("grid", "hours", "daily", "by_day", "types")}) for k, v in st.items()}, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":
