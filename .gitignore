@@ -13,6 +13,7 @@ conversations.json
 *.zip
 t3*.json
 estimate.json
+retention*.json
 wrapped*.html
 wrapped-*.png
 *.mp4
