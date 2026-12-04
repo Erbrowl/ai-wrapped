@@ -11,6 +11,8 @@ Every input is optional except --name: cards without data are simply not shown.
 --usage takes ccusage-shaped files: `npx -y ccusage@latest daily --json`, claude_logs_stats.py --usage-out or
 codex_logs_stats.py --usage-out. All usage sources are summed: never pass two sources for the same logs.
 --lang sets the language of the page, the posters and the dates written here (en by default).
+--logs with --t3: the logs only replace T3's generic tool categories with real tool names; their prompts and
+sessions are never added to T3's (T3 already counts them).
 """
 import argparse, collections, datetime as dt, json, re
 
@@ -241,14 +243,24 @@ def finalize_usage(raws):
     return u
 
 
-HIDDEN_TOOLS = {"SubagentHandback", "ToolSearch", "TodoWrite", "TaskCreate", "TaskUpdate", "ExitPlanMode"}
+# Agent plumbing, not work the user would recognize as a tool.
+HIDDEN_TOOLS = {"SubagentHandback", "ToolSearch", "TodoWrite", "TodoRead", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet",
+                "TaskStop", "TaskOutput", "ExitPlanMode", "EnterPlanMode", "SendMessage", "ListAgents", "Monitor", "BashOutput",
+                "KillShell", "KillBash", "AskUserQuestion", "ListMcpResourcesTool", "ReadMcpResourceTool", "EnterWorktree",
+                "ExitWorktree", "CronCreate", "CronDelete", "CronList", "PushNotification", "ScheduleWakeup"}
+
+
+def hidden_tool(n):
+    return n in HIDDEN_TOOLS or n in ("Agent", "Task", "Skill") or n.startswith("mcp__t3-code__")
 
 
 def tool_name(n):
+    """WebFetch -> "Web fetch", mcp__server__list_events -> "list events (MCP)"."""
     if n.startswith("mcp__"):
         parts = n.split("__")
         return parts[-1].replace("_", " ") + " (MCP)"
-    return n
+    w = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", n).split(" ")
+    return " ".join([w[0]] + [x.lower() for x in w[1:]])
 
 
 def logs_stats(files):
@@ -270,8 +282,7 @@ def logs_stats(files):
         "tool_calls": calls, "per_prompt": round(calls / prompts, 1) if prompts else None,
         "files_edited": sum(x.get("files_edited", 0) for x in L),
         "subagents": tools.get("Agent", 0) + tools.get("Task", 0), "skills": tools.get("Skill", 0),
-        "top_tools": [{"name": tool_name(n), "calls": v} for n, v in tools.most_common(20)
-                      if n not in HIDDEN_TOOLS and n not in ("Agent", "Task", "Skill")][:5],
+        "top_tools": [{"name": tool_name(n), "calls": v} for n, v in tools.most_common() if not hidden_tool(n)][:5],
         "longest_h": longest.get("longest_session_h", 0), "longest_date": D(longest.get("longest_session_date")),
         "busiest": {"date": D(busiest[0]), "prompts": busiest[1]} if busiest[0] else None,
         "start": D(min(starts)) if starts else None, "end": D(max(ends)) if ends else None,
@@ -389,16 +400,10 @@ def main():
         st["usage"] = u
     if a.logs:
         st["logs"] = logs_stats(a.logs)
-    if st.get("t3") and st.get("logs"):
-        # Claude Code logs not covered by T3: add their prompts and sessions to the totals shown
-        t, lg = st["t3"], st["logs"]
-        t["prompts"] = (t.get("prompts") or 0) + lg["prompts"]
-        t["threads"] = (t.get("threads") or 0) + lg["sessions"]
-        if lg.get("start_iso") and (not t.get("start_iso") or lg["start_iso"] < t["start_iso"]):
-            t["start"] = lg["start"]
-        if t.get("prompt_hours"):
-            t["prompt_hours"] = [x + y for x, y in zip(t["prompt_hours"], lg["prompt_hours"])]
-            t["peak_prompt_hour"] = t["prompt_hours"].index(max(t["prompt_hours"]))
+    if st.get("t3") and (st.get("logs") or {}).get("top_tools"):
+        # T3 already counts these sessions and prompts: the logs only bring real tool names
+        # instead of T3's generic categories.
+        st["t3"]["tools"] = st["logs"]["top_tools"]
     if a.estimate:
         st["estimate"] = json.load(open(a.estimate))
     if a.chat:
