@@ -5,6 +5,12 @@ stats.json
 git.json
 usage*.json
 logs*.json
+*-logs.json
+first-chat.txt
+plans*.json
+periods.json
+conversations.json
+*.zip
 t3*.json
 estimate.json
 wrapped*.html
