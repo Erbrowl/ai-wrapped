@@ -23,6 +23,29 @@ Ton année avec Claude et tes agents IA, façon Wrapped de fin d'année : tokens
 
 La page, les posters et la vidéo existent en anglais et en français : écris en français à Claude et il génère la version française.
 
+## Ce qui le rend unique
+
+Deux Wrapped ne se ressemblent pas : chaque carte est calculée à partir de tes propres chiffres, et une carte sans données ne s'affiche tout simplement pas.
+
+| Quoi | D'où ça vient | Résultats possibles |
+|---|---|---|
+| Palier de tokens | ton total de l'année | Hello, world · Prompt kiddie · Vibe coder · Contexte saturé · 10x engineer · It's over 9000 · 429 Too Many Requests · Pénurie de GPU · Singularité |
+| Statut de dev | la façon dont tes agents travaillent : sous-agents, outils MCP, web, actions par prompt, commandes, modifications, modèles | Le chef d'orchestre · Le branché · Le chercheur · Le pilote automatique · L'enfant du terminal · La plume · Le causeur · Le fidèle · Le dégustateur · Le couteau suisse |
+| Côté git du statut | les préfixes de tes commits conventionnels | L'architecte qui documente · Le gardien des tests · Le pompier de service · Le jardinier du code · Le noctambule · Le bâtisseur |
+| Chronotype | l'heure où tu écris (ou commites) le plus | Oiseau de nuit (avant 5 h) · Lève-tôt (5 h à 8 h) · Plutôt matin (8 h à midi) · Plutôt après-midi (midi à 17 h) · Plutôt soirée (17 h à 21 h) · Couche-tard (après 21 h), chacun avec son espace de dev et sa phrase |
+| Ta semaine | l'activité par jour de la semaine | ton jour préféré, et guerrier du week-end (40 % ou plus le week-end), week-end sacré (10 % ou moins) ou entre les deux |
+| Ton année | l'activité mois par mois, dès 4 mois de données | N fois plus fort en fin d'année · départ canon · un mois record · un pic en plein été · un rythme régulier |
+
+Le statut vient de ton usage des agents et de Claude dès qu'il y en a ; avec git seul, le persona git prend le relais, et avec les deux, il suit en seconde ligne.
+
+| Source | Cartes qu'elle ajoute |
+|---|---|
+| Logs Claude Code | tokens, modèles, prompts, actions par prompt et outils préférés, fichiers touchés, plus longue session, heure, jour et année |
+| Logs Codex | tokens, modèles, prompts, heure, jour et année |
+| T3 Code | sessions, heures de travail des agents, plus longue séance non-stop, outils préférés, heure, jour et année |
+| git | commits, heure de pointe, série, compte à rebours des projets, premier commit, persona git |
+| Export claude.ai | conversations et mois le plus actif, première conversation (avec un titre que tu valides), ton année sans logs d'agents |
+
 ## Installation
 
 Dans Claude Code :

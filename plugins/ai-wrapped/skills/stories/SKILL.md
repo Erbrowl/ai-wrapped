@@ -33,9 +33,10 @@ Posters (ids):
   counted as 12 h 06), `livres` (output tokens as "times Les Misérables", 750,000 tokens a copy),
   `semaines` (agent run hours in 40-hour weeks), `papier` (added lines printed at 50 per 0.1 mm sheet).
 - `debut` (first conversation), `outils` (favorite tools), `minuit` (favorite hour), `seance` (longest
-  non-stop session), `statut` (dev status), `espace` (dev space), `modele` (#1 model), `top-modeles`.
+  non-stop session), `statut` (dev status, with or without git), `espace` (dev space), `modele` (#1 model),
+  `top-modeles`.
 
-Any other story card id (`intro`, `pic`, `commits`...) also works: it is shown alone, without interface.
+Any other story card id (`intro`, `pic`, `commits`, `jour`, `annee`...) also works: it is shown alone, without interface.
 Missing ones are skipped. The page itself shows a poster alone when `#share-<id>` is added to its address
 (for example `#share-recap`), and "Share the story" in the story opens the matching poster.
 

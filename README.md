@@ -23,6 +23,29 @@ Your year with Claude and your AI agents, year-end Wrapped style: tokens, prompt
 
 The page, posters and video exist in English and French.
 
+## What makes it yours
+
+No two Wrapped come out the same: every card is computed from your own numbers, and a card without data simply does not show.
+
+| What | Comes from | Possible outcomes |
+|---|---|---|
+| Token level | your total for the year | Hello, world · Prompt kiddie · Vibe coder · Context overflow · 10x engineer · It's over 9000 · 429 Too Many Requests · GPU shortage · Singularity |
+| Dev status | how your agents work: subagents, MCP tools, web, actions per prompt, commands, edits, model mix | The conductor · The plugged-in · The researcher · The autopilot · The terminal native · The writer · The conversationalist · The loyalist · The model taster · The all-rounder |
+| Git side of the status | your conventional commit prefixes | The documenting architect · The test keeper · The firefighter on call · The code gardener · The night owl · The builder |
+| Chronotype | the hour you prompt (or commit) the most | Night owl (before 5 a.m.) · Early bird (5 to 8) · Morning person (8 to noon) · Afternoon person (noon to 5 p.m.) · Evening person (5 to 9 p.m.) · Late-night coder (after 9 p.m.), each with its own dev space and closing line |
+| Your week | activity by weekday | your favorite day, and weekend warrior (40% or more on weekends), weekends stay sacred (10% or less) or in between |
+| Your year | activity month by month, from 4 months of data | ended the year N times stronger · a flying start · a peak month · a summer peak · a steady pace |
+
+The status comes from your agent and Claude usage whenever there is some; with git alone, the git persona takes over, and with both, the git persona follows as a second line.
+
+| Source | Cards it adds |
+|---|---|
+| Claude Code logs | tokens, models, prompts, actions per prompt and favorite tools, files touched, longest session, favorite hour, day and year |
+| Codex logs | tokens, models, prompts, favorite hour, day and year |
+| T3 Code | sessions, agent working hours, longest non-stop session, favorite tools, favorite hour, day and year |
+| git | commits, peak commit hour, streak, project countdown, first commit, git persona |
+| claude.ai export | conversations and busiest month, first conversation (with a title you approve), your year without agent logs |
+
 ## Install
 
 In Claude Code:

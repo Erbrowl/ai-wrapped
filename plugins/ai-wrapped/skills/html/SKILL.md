@@ -73,11 +73,14 @@ conversations · "It was a year rich in tokens" then a counter on an absolute 9-
 (Hello, world < 10 M, Prompt kiddie, Vibe coder 100 M, Context overflow 500 M, 10x engineer 1 B, It's over
 9000 3 B, 429 Too Many Requests 10 B, GPU shortage 20 B, Singularity 50 B, each with a short line shown once
 the counter stops; the estimate's total if there is one) · output tokens as "times Les Misérables" · cache
-share · biggest day (with the bars of the last 90 days) · question then favorite hour ("Night owl?", with
-the 24-hour bars) · sessions then favorite agents · prompts · actions per prompt and tools · agent working
-hours · longest session · "sparks were flying" then dev status (from conventional commit prefixes) ·
+share · biggest day (with the bars of the last 90 days) · your year month by month (from 4 months: rise,
+flying start, peak, summer peak or steady) · question then favorite hour (one of six chronotypes, "Night
+owl?" to "Late-night coder?", with the 24-hour bars) · favorite weekday with its weekend share · sessions then
+favorite agents · prompts · actions per prompt and tools · agent working hours · longest session · "sparks
+were flying" then dev status (one of ten agent archetypes from tools, actions per prompt and models; the git
+persona from conventional commit prefixes when there is only git, as a second line when there are both) ·
 commits · peak hour · streak · project countdown (#3, #2, #1, top 5, generated thermal covers) · portal
-then dev space (blurred glowing illustration, sky and text from the favorite hour) · booster pack, holo
+then dev space (blurred glowing illustration, sky, text and closing line from the chronotype) · booster pack, holo
 cards #3, #2, #1 and top models (share of tokens) · "Oh, and one more thing!" then first commit · the year ·
 "Wow, what a year!" · recap.
 
