@@ -404,6 +404,15 @@ def main():
         # T3 already counts these sessions and prompts: the logs only bring real tool names
         # instead of T3's generic categories.
         st["t3"]["tools"] = st["logs"]["top_tools"]
+        # logs from machines without T3 (another laptop) are not in T3's totals: add their prompts
+        free = [f for f in a.logs if not json.load(open(f)).get("t3_covered")]
+        if free:
+            t, lg = st["t3"], logs_stats(free)
+            t["prompts"] = (t.get("prompts") or 0) + lg["prompts"]
+            t["threads"] = (t.get("threads") or 0) + lg["sessions"]
+            if t.get("prompt_hours"):
+                t["prompt_hours"] = [x + y for x, y in zip(t["prompt_hours"], lg["prompt_hours"])]
+                t["peak_prompt_hour"] = t["prompt_hours"].index(max(t["prompt_hours"]))
     if a.estimate:
         st["estimate"] = json.load(open(a.estimate))
     if a.chat:

@@ -116,6 +116,8 @@ def scan_t3(home):
         p = os.path.join(ud, db)
         if not os.path.exists(p):
             continue
+        if db == "state.sqlite" and os.path.exists(os.path.join(ud, "statev2.sqlite")):
+            continue  # statev2 already holds the imported v1 tables: reading both doubles the counts
         con = sqlite3.connect(f"file:{p}?mode=ro", uri=True, timeout=10)
         for name, kind, unit, sql in qs:
             try:

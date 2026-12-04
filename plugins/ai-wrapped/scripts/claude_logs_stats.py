@@ -107,6 +107,7 @@ out = {
     "files_edited": len(files), "models": dict(models.most_common(8)),
     "longest_session_h": round(longest[0] / 3600, 1), "longest_session_date": longest[1].date().isoformat() if longest[1] else None,
     "prompt_hours": hours, "busiest_prompt_day": max(prompts_day.items(), key=lambda kv: kv[1], default=(None, 0)),
+    "t3_covered": t3_covered_since(a.dir) is not None,
 }
 json.dump(out, open(a.out, "w"), indent=1)
 if a.usage_out and usage:
