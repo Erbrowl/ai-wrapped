@@ -1,7 +1,7 @@
 const cards=[...document.querySelectorAll(".card")];
 cards.forEach(c=>{if(c.dataset.g!=="none"){const cv=document.createElement("canvas");cv.className="glow";cv.setAttribute("aria-hidden","true");c.prepend(cv)}});
 const drawAll=()=>cards.forEach(c=>{const cv=c.querySelector(".glow");if(cv)glow(cv,c.dataset.g)});
-const FIT=".y26,.num,.t.tl,.holo h3,.holo .st b,.recap .k,.recap ol li,.list strong,.lab";
+const FIT=".y26,.num,.t.tl,.holo h3,.holo .st b,.recap .k,.recap ol li,.list strong,.lab,.recap .ft span";
 const fitCard=c=>{const box=c.querySelector(".c");if(!box)return;box.style.zoom="";
  c.querySelectorAll(FIT).forEach(el=>{if(!("fs" in el.dataset))el.dataset.fs=el.style.fontSize||"";el.style.fontSize=el.dataset.fs;let fs=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&n<30){fs*=.94;el.style.fontSize=fs+"px";n++}});
  let z=1;while(box.scrollHeight>box.clientHeight+1&&z>.72){z-=.04;box.style.zoom=z}};

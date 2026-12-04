@@ -103,7 +103,8 @@ h2.portal-t{font-size:5.4cqw}
 .recap .k{font-family:Anybody,sans-serif;font-weight:900;font-stretch:125%;font-size:6.4cqw;line-height:1.05;color:var(--cor);white-space:nowrap;overflow:hidden}
 .recap .kw{font-size:4.6cqw;line-height:1.28;white-space:normal}
 .recap .ft{display:flex;justify-content:space-between;align-items:baseline;font-family:Anybody,sans-serif;font-weight:800;font-stretch:120%;font-size:2.6cqw;color:var(--cor)}
-.recap .ft span+span{font-family:"Hanken Grotesk",sans-serif;font-weight:600;color:rgba(255,255,255,.55)}
+.recap .ft span{white-space:nowrap;overflow:hidden;min-width:0}
+.recap .ft span+span{flex:none;font-family:"Hanken Grotesk",sans-serif;font-weight:600;color:rgba(255,255,255,.55)}
 /* habillage de la story */
 .top{position:absolute;z-index:6;top:3.6cqw;left:4cqw;right:4cqw;display:flex;align-items:center;justify-content:space-between;gap:3cqw}
 .cb{width:clamp(36px,9.4cqw,48px);height:clamp(36px,9.4cqw,48px);border:0;border-radius:50%;background:rgba(0,0,0,.38);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
