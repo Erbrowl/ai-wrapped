@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,500..900&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+{{include style.css}}
+</style>
+</head>
+<body>
+<div class="stage">
+<button class="side" id="bp" aria-label="Carte précédente">‹</button>
+<div class="frame" id="frame" role="region" aria-roledescription="story" aria-label="Claude Wrapped">
+<div class="top"><button class="cb" id="back" aria-label="Carte précédente"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 4l-6 6 6 6"/></svg></button><div class="np" id="np"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="hdt">Wrapped</span></div><button class="cb" id="pp" aria-label="Pause"><svg viewBox="0 0 18 18" fill="currentColor" id="ppi"></svg></button></div>
+<button class="tap l" id="tl" aria-label="Carte précédente"></button><button class="tap rr" id="tr" aria-label="Carte suivante"></button>
+<div id="cards"></div>
+<button class="pill" id="shr">Share the story</button>
+<div class="prog"><b id="pg"></b></div>
+<div class="toast" id="toast" role="status"></div>
+</div>
+<button class="side" id="bn" aria-label="Carte suivante">›</button>
+</div>
+<noscript><p style="padding:20px">This story needs JavaScript.</p></noscript>
+<script>
+window.WRAPPED=null;
+{
+const W0=window.WRAPPED||{name:"Toi",year:new Date().getFullYear()};
+const G=W0.git,U=W0.usage,Y=W0.year,E=W0.estimate,T=W0.t3;
+const LG=W0.lang==="fr"?"fr":"en",LOC=LG==="fr"?"fr-FR":"en-US";
+/* every visible string, per language */
+const S={en:{
+{{include strings.en.js}}
+},fr:{
+{{include strings.fr.js}}
+}}[LG];
+{{include util.js}}
+{{include scenes.js}}
+{{include story.js}}
+{{include fx.js}}
+{{include player.js}}
+{{include posters.js}}
+{{include boot.js}}
+}
+</script>
+</body>
+</html>

@@ -60,7 +60,7 @@ Every deliverable goes under `<work dir>/out/`: `wrapped.html`, `posters/*.png` 
 - **To a phone without an artifact**: the user moves the files with what they already use (a cloud drive,
   AirDrop, a message to themselves). Never upload them to a third-party service yourself.
 - Never hand-edit the template for one person: everything goes through `stats.json`. To change the design,
-  edit `${CLAUDE_PLUGIN_ROOT}/assets/template.html`; the `window.WRAPPED=null;` marker must stay.
+  edit the parts under `${CLAUDE_PLUGIN_ROOT}/assets/page/` (`index.html` lists them with `{{include name}}` lines, `build_wrapped.py` assembles them); the `window.WRAPPED=null;` marker in `index.html` must stay.
 - In the reply, say in one line which sources were used and over which period.
 
 ## The cards
