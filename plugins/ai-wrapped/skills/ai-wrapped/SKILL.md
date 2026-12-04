@@ -38,10 +38,10 @@ Ask only for what is missing, in a single message:
    the user commits with (e-mail, name). If they are unsure, `collect_git.py --list-authors` shows the most
    frequent authors in their terminal (see `ai-wrapped:collect`).
 3. **Where their agents run** (laptop, devbox, server, work machine), for the usage part. For each machine
-   other than this one: its OS (Windows, macOS, Linux, or WSL on a Windows PC, then the Windows user folder
-   if Claude Code also runs on the Windows side). Each gets one command to paste there, built with
-   `machine_kit.py` (`ai-wrapped:collect`, section 7). Tell the user now not to launch Claude Code on those
-   machines before running it: its startup cleanup can delete old transcripts.
+   other than this one: which agent runs there (Claude Code or Codex). Each gets a prompt to paste into
+   that agent, built with `machine_kit.py` (`ai-wrapped:collect`, section 7); nothing to install there, T3
+   Code optional. Tell the user now that on a machine where Claude Code has not run for a while, its
+   startup cleanup can delete old transcripts: use Codex there, or set `cleanupPeriodDays` first.
 4. **Their time zone**, as an IANA name (`Europe/Paris`, `America/New_York`). Suggest one from the dominant
    UTC offset of their commits (`collect_git.py` prints it) or from the machine, but let them confirm:
    servers often run in UTC, and the favorite hour, days and streaks depend on it.
@@ -50,7 +50,7 @@ Ask only for what is missing, in a single message:
 ## Time zone
 
 Run every collector with the confirmed zone in front of it (Linux, macOS, WSL): `TZ=Europe/Paris python3 ...`;
-for other machines, `machine_kit.py --tz` bakes it into their command. On native Windows, do not set `TZ`
+for other machines, `machine_kit.py --tz` bakes it into their prompt. On native Windows, do not set `TZ`
 (Python there does not read IANA names): it follows the Windows time zone, so check that it is the user's.
 
 ## Work directory
@@ -62,7 +62,7 @@ intermediate file there (git.json, usage files, stats.json, estimate.json) and t
 ## Flow
 
 1. `ai-wrapped:collect`: retention scan first (how far back each machine goes), then every available
-   source into the work directory; other machines through the machine kit and `import_machine.py`.
+   source into the work directory; other machines through the `machine_kit.py` prompt and `import_machine.py`.
 2. `ai-wrapped:estimate`: decide measured vs extrapolated, ask for the subscription history if needed,
    write `estimate.json`. Its details stay in the chat.
 3. Show the repository and project list, apply exclusions and renames.

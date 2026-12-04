@@ -65,9 +65,9 @@ For months without logs, the `estimate` skill can extrapolate from the subscript
 
 ## Several machines
 
-Tell Claude which other machines you use (Windows PC, Mac, work laptop, WSL, server) and their OS. For each one it gives you a single line to paste into PowerShell or a terminal there: it needs Python 3 only, with nothing to download or install, and reads Claude Code, Codex, T3 Code (if present) and, if you ask, git. It writes `ai-wrapped-<machine>.zip` (counts and dates) in the current folder. Bring that file back to your main machine (copy, shared folder, USB key, or attach it in the conversation): Claude checks it, unpacks it and adds it to the totals, warning you if a folder was read twice.
+Tell Claude which other machines you use (Windows PC, Mac, work laptop, WSL, server) and which agent runs there. For each one it gives you a prompt to paste into Claude Code or Codex on that machine: the agent there writes and runs the extraction with what the machine already has (Python, PowerShell, Node, a shell), with nothing to install and no network, and reads Claude Code, Codex, T3 Code (optional, if present) and, if you ask, git. It writes `ai-wrapped-<machine>.zip` (counts and dates) in its current folder and shows you the numbers. Bring that file back to your main machine (copy, shared folder, USB key, or attach it in the conversation): Claude checks every file against its schema, unpacks it and adds it to the totals, warning you if a folder was read twice. A machine with Python can run a one-line command instead (`machine_kit.py --command`).
 
-**Do not launch Claude Code on that machine before running the line**: Claude Code deletes transcripts older than `cleanupPeriodDays` (30 days by default), and this cleanup may run when it starts. To keep your history until the next Wrapped, set `"cleanupPeriodDays": 3650` by hand in that machine's `~/.claude/settings.json`.
+**Careful with Claude Code on a machine where it has not run for a while**: it deletes transcripts older than `cleanupPeriodDays` (30 days by default), and this cleanup may run when it starts. Paste the prompt into Codex there, or first set `"cleanupPeriodDays": 3650` by hand in that machine's `~/.claude/settings.json`, which also keeps your history until the next Wrapped.
 
 ## Where the results go
 
@@ -98,7 +98,7 @@ python3 $S/compute_stats.py --name "Alex" --year 2026 --lang en --git git.json -
 python3 $S/build_wrapped.py stats.json out/wrapped.html
 python3 $S/render_share.py out/wrapped.html out/posters/
 python3 $S/render_reel.py out/wrapped.html out/wrapped-story.mp4 --max-mb 15
-python3 $S/machine_kit.py --os windows --machine pc --year 2026     # one line to paste on another machine
+python3 $S/machine_kit.py --machine pc --year 2026                 # a prompt for the agent on another machine
 python3 $S/import_machine.py ai-wrapped-pc.zip --work .            # then add its files to compute_stats
 ```
 

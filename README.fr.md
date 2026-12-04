@@ -65,9 +65,9 @@ Pour les mois sans journaux, le skill `estimate` peut extrapoler à partir de l'
 
 ## Plusieurs machines
 
-Dis à Claude quelles autres machines tu utilises (PC Windows, Mac, portable du travail, WSL, serveur) et leur système. Pour chacune, il te donne une seule ligne à coller dans PowerShell ou un terminal là-bas : elle n'a besoin que de Python 3, sans rien télécharger ni installer, et lit Claude Code, Codex, T3 Code (s'il est là) et, si tu le demandes, git. Elle écrit `ai-wrapped-<machine>.zip` (des comptes et des dates) dans le dossier courant. Ramène ce fichier sur ta machine principale (copie, dossier partagé, clé USB, ou pièce jointe dans la conversation) : Claude le vérifie, le décompresse et l'ajoute aux totaux, en te prévenant si un dossier a été lu deux fois.
+Dis à Claude quelles autres machines tu utilises (PC Windows, Mac, portable du travail, WSL, serveur) et quel agent y tourne. Pour chacune, il te donne un prompt à coller dans Claude Code ou Codex sur cette machine : l'agent de là-bas écrit et lance l'extraction avec ce que la machine a déjà (Python, PowerShell, Node, un shell), sans rien installer ni passer par le réseau, et lit Claude Code, Codex, T3 Code (facultatif, s'il est là) et, si tu le demandes, git. Il écrit `ai-wrapped-<machine>.zip` (des comptes et des dates) dans son dossier courant et t'affiche les chiffres. Ramène ce fichier sur ta machine principale (copie, dossier partagé, clé USB, ou pièce jointe dans la conversation) : Claude vérifie chaque fichier contre son schéma, le décompresse et l'ajoute aux totaux, en te prévenant si un dossier a été lu deux fois. Une machine qui a Python peut lancer une commande d'une ligne à la place (`machine_kit.py --command`).
 
-**Ne lance pas Claude Code sur cette machine avant la ligne** : Claude Code efface les transcriptions plus anciennes que `cleanupPeriodDays` (30 jours par défaut), et ce nettoyage peut se faire à son démarrage. Pour garder ton historique jusqu'au prochain Wrapped, règle à la main `"cleanupPeriodDays": 3650` dans le `~/.claude/settings.json` de cette machine.
+**Attention à Claude Code sur une machine où il n'a pas tourné depuis longtemps** : il efface les transcriptions plus anciennes que `cleanupPeriodDays` (30 jours par défaut), et ce nettoyage peut se faire à son démarrage. Colle le prompt dans Codex là-bas, ou règle d'abord à la main `"cleanupPeriodDays": 3650` dans le `~/.claude/settings.json` de cette machine, ce qui garde aussi ton historique jusqu'au prochain Wrapped.
 
 ## Où arrivent les résultats
 
@@ -98,7 +98,7 @@ python3 $S/compute_stats.py --name "Alex" --year 2026 --lang fr --git git.json -
 python3 $S/build_wrapped.py stats.json out/wrapped.html
 python3 $S/render_share.py out/wrapped.html out/posters/
 python3 $S/render_reel.py out/wrapped.html out/wrapped-story.mp4 --max-mb 15
-python3 $S/machine_kit.py --os windows --machine pc --year 2026     # une ligne à coller sur une autre machine
+python3 $S/machine_kit.py --machine pc --year 2026 --lang fr       # un prompt pour l'agent d'une autre machine
 python3 $S/import_machine.py ai-wrapped-pc.zip --work .            # puis ajouter ses fichiers à compute_stats
 ```
 

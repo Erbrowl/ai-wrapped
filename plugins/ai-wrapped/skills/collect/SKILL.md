@@ -20,8 +20,8 @@ follows the Windows time zone). The examples below leave it out for brevity.
 
 ## 0. Retention first
 
-Before collecting, find how far back this machine goes (other machines: section 7, the kit runs the same
-scan there):
+Before collecting, find how far back this machine goes (other machines: section 7, the prompt asks for the
+same scan there):
 
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/retention_scan.py --machine laptop --git-root ~/code
@@ -32,8 +32,10 @@ first and last date, and a month-by-month timeline.
 
 **Warning, before touching another machine**: Claude Code deletes transcripts older than
 `cleanupPeriodDays` (30 days by default), and this cleanup may run when Claude Code starts. On another
-machine where Claude Code has not run for a while, do not launch it (nor install the plugin there) before
-the machine kit of section 7 has run: it needs plain Python only.
+machine where Claude Code has not run for a while, launching it to paste the prompt of section 7 can delete
+the history first: there, paste the prompt into Codex if it is installed, or set `"cleanupPeriodDays": 3650`
+by hand in that machine's `~/.claude/settings.json` before launching Claude Code, or use the `--command`
+line if the machine has Python.
 
 Show the user, merged across machines:
 
@@ -145,56 +147,56 @@ a ccusage export, do not pass `usage-codex.json` for the same machine either.
 
 ## 7. Other machines
 
-When the user names other machines (a Windows PC, a Mac, a work laptop, WSL, a server), collect each one
-with the **machine kit**: one line to paste into a terminal there. Nothing to download or install there
-(no clone, no plugin, no pip), no Claude Code to launch (its startup cleanup can delete old transcripts):
-only Python 3.
+When the user names other machines (a Windows PC, a Mac, a work laptop, WSL, a server), give them, for each
+one, a **prompt to paste into the coding agent already on that machine** (Claude Code or Codex). A machine
+that holds agent logs has an agent, not always Python: the agent writes and runs the extraction itself
+with what the machine has (Python, PowerShell, Node, a shell). Nothing to install, no network, no plugin.
 
-1. For each machine, ask its OS (Windows, macOS, Linux, or WSL on a Windows PC), a short generic label
-   (`pc`, `mac`, `work`, `wsl`), and whether to count commits there (then: where the repositories are, and
-   the git identity). For WSL, ask whether Claude Code also runs on the Windows side and the Windows user
-   folder: `--claude-dir /mnt/c/Users/NAME/.claude` reads it from WSL; then do not also run the kit in
-   PowerShell on that PC, it would read the same folder twice.
-2. Build each command here:
+1. For each machine, ask a short generic label (`pc`, `mac`, `work`, `wsl`), which agent runs there, and
+   whether to count commits there (then: where the repositories are, and the git identity). For WSL on a PC
+   where Claude Code also runs on the Windows side, collect each side from its own agent, never one side
+   through `/mnt/c`: the same folder would count twice.
+2. Build each prompt here:
 
    ```bash
-   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/machine_kit.py --os windows --machine pc --year 2026 --tz Europe/Paris
-   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/machine_kit.py --os unix --machine mac --year 2026 --tz Europe/Paris \
-     --git-root ~/code --author me@mail.com --out-dir <work dir>/kit
+   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/machine_kit.py --machine pc --year 2026 --tz Europe/Paris --lang fr
+   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/machine_kit.py --machine mac --year 2026 --tz Europe/Paris \
+     --git-root ~/code --author me@mail.com
    ```
 
-   It prints the line on stdout (about 21,000 characters: the collectors, compressed) and notes on stderr.
-   `--os unix` covers Linux, macOS and WSL. `--claude-dir` (repeatable) adds a Claude Code folder (WSL view
-   of the Windows home, devcontainer volume; `CLAUDE_CONFIG_DIR` is read by itself). `--git-root` and
-   `--author` work as in `collect_git.py`. T3 Code is collected only where `~/.t3` exists (`--no-t3` skips
-   it). Never pass `--force` for a Wrapped.
-3. Show one block per machine, with:
-   - where to paste it, exactly: "PowerShell on the PC" (Start menu, type PowerShell; not cmd), "Terminal on
-     the Mac", "the WSL shell", "a terminal on the work laptop";
-   - the line in a code block of its own, to copy whole;
-   - what it does: reads only; Claude Code, Codex and T3 Code data if present, git if asked; writes counts
-     and dates into `ai-wrapped-<label>.zip` in the current folder (the git file also holds repository names
-     and commit subjects, as here); takes from a few seconds to a few minutes;
+   It prints the prompt on stdout (about 15,000 characters: the schemas and counting rules of the
+   collectors) and a note on stderr. `--lang` is the language the agent talks in (pass the user's).
+   `--git-root` and `--author` work as in `collect_git.py`. T3 Code is collected only where `~/.t3` exists
+   (optional, beta; `--no-t3` leaves it out of the prompt).
+3. Write each prompt to a file in the work directory and show one block per machine, with:
+   - where to paste it: a new Claude Code or Codex session on that machine, started in a folder where the
+     zip may land (the home folder is fine);
+   - the prompt in a code block of its own, to copy whole (or the file path, if the user copies it over);
+   - what it does: reads only, installs nothing; Claude Code, Codex and T3 Code data if present, git if asked;
+     writes counts and dates into `ai-wrapped-<label>.zip` in that folder (the git file also holds
+     repository names, author names and commit subjects, as here); the agent shows the numbers at the end;
    - what to send back: that zip, copied to this machine (scp, a shared or synced folder, a USB key) or
      attached in this conversation if the client takes files, with its path;
-   - not to launch Claude Code on that machine before running the line.
+   - the cleanup warning of section 0 when Claude Code has not run there for a while.
 
-   On Windows the runner keeps the Windows time zone (Python cannot switch it): ask the user to check it.
-   It runs `py`, else `python`; with neither, Python comes from python.org (the `python` Store alias only
-   opens the Store). If pasting a long line fails, `--out-dir` also wrote `ai-wrapped-collect.py`: copy it
-   there and run the command machine_kit printed.
+   **Alternative when the machine has Python 3**: `--command --os windows|unix` prints instead one line to
+   paste in PowerShell or a terminal, running the very collectors of this machine, with no agent to launch
+   (`--claude-dir`, `--out-dir`: see `machine_kit.py --help`).
 4. Import each zip received:
 
    ```bash
    python3 -I ${CLAUDE_PLUGIN_ROOT}/scripts/import_machine.py ~/Downloads/ai-wrapped-pc.zip --work <work dir>
    ```
 
-   It rejects a zip that does not look like the kit's, unpacks the others into `<work dir>/machine-<label>/`,
-   lists the steps of each machine (tell the user which failed), warns about double counting, and prints
-   the `--usage`, `--logs`, `--git`, `--t3` flags for `compute_stats.py` and the `--retention` flags for
+   It checks every file against its schema and rejects the whole zip if one does not fit, with a message:
+   give it to the user to paste into the agent on that machine, which fixes the files. Otherwise it unpacks
+   the zip into `<work dir>/machine-<label>/`, lists the steps (tell the user which failed), notes that an
+   agent-made zip may differ slightly from the collectors, warns about double counting, and prints the
+   `--usage`, `--logs`, `--git`, `--t3` flags for `compute_stats.py` and the `--retention` flags for
    `estimate.py`, to add to this machine's own files.
 
-When Python is missing there or the kit fails, see `${CLAUDE_PLUGIN_ROOT}/references/machine_prompt.md`.
+For unusual layouts (devcontainers, Docker volumes, a restored backup of a `.claude` folder), see
+`${CLAUDE_PLUGIN_ROOT}/references/machine_prompt.md`.
 
 ## 8. Manual dashboards
 
