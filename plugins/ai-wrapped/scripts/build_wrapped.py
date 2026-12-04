@@ -16,5 +16,6 @@ if marker not in tpl:
     sys.exit("template marker not found")
 html = tpl.replace(marker, "window.WRAPPED=" + blob + ";", 1)
 html = html.replace("<title>Claude Wrapped</title>", f"<title>Claude Wrapped {data.get('year', '')}</title>", 1)
+os.makedirs(os.path.dirname(os.path.abspath(sys.argv[2])), exist_ok=True)
 open(sys.argv[2], "w", encoding="utf-8").write(html)
 print(f"wrote {sys.argv[2]} ({len(html) // 1024} KB)")

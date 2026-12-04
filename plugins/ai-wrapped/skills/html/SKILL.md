@@ -24,7 +24,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/compute_stats.py --name "Alex" --year 2026
   --estimate estimate.json \
   --group "Orbit=orbit-app,orbit-infra" --desc "Orbit=Trip planner" \
   --exclude client-confidential-repo --out stats.json
-mkdir -p out && python3 ${CLAUDE_PLUGIN_ROOT}/scripts/build_wrapped.py stats.json out/wrapped.html
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/build_wrapped.py stats.json out/wrapped.html
 ```
 
 - Only `--name` is required; pass what `ai-wrapped:collect` produced, other machines included (the flags
