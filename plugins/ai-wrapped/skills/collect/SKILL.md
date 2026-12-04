@@ -87,6 +87,8 @@ Chat usage has no tokens: it only feeds the conversations card and the first con
 
 `npx -y ccusage@latest daily --json > usage-ccusage-MACHINE.json` reads the same Claude Code logs as
 `claude_logs_stats.py --usage-out`. Use one or the other for a given machine, never both. It needs Node.
+Recent versions also count Codex and other agents found on the machine (rows with `"agent": "all"`): with
+a ccusage export, do not pass `usage-codex.json` for the same machine either.
 
 ## 7. Other machines
 
