@@ -63,7 +63,15 @@ The `collect` skill starts by finding how far back your history goes: `retention
 
 For months without logs, the `estimate` skill can extrapolate from the subscription you had back then, prefilled from that evidence and confirmed by you month by month. The method, the range and a confidence score are explained in the chat; the story only shows one total.
 
-**Before launching Claude Code on another machine**: Claude Code deletes transcripts older than `cleanupPeriodDays` (30 days by default), and this cleanup may run when it starts. On a machine where it has not run for a while, first run `retention_scan.py` and `claude_logs_stats.py` with plain Python (see `plugins/ai-wrapped/references/machine_prompt.md`), or set `"cleanupPeriodDays": 3650` by hand in that machine's `~/.claude/settings.json`. Install the plugin there afterwards. The same setting keeps your history until the next Wrapped.
+## Several machines
+
+Tell Claude which other machines you use (Windows PC, Mac, work laptop, WSL, server) and their OS. For each one it gives you a single line to paste into PowerShell or a terminal there: it needs Python 3 only, with nothing to download or install, and reads Claude Code, Codex, T3 Code (if present) and, if you ask, git. It writes `ai-wrapped-<machine>.zip` (counts and dates) in the current folder. Bring that file back to your main machine (copy, shared folder, USB key, or attach it in the conversation): Claude checks it, unpacks it and adds it to the totals, warning you if a folder was read twice.
+
+**Do not launch Claude Code on that machine before running the line**: Claude Code deletes transcripts older than `cleanupPeriodDays` (30 days by default), and this cleanup may run when it starts. To keep your history until the next Wrapped, set `"cleanupPeriodDays": 3650` by hand in that machine's `~/.claude/settings.json`.
+
+## Where the results go
+
+Everything lands in your work folder (`~/ai-wrapped-<year>/` by default), the deliverables in `out/`: `wrapped.html`, `posters/` and `wrapped-story.mp4`. Claude gives their paths and offers to open them; if it runs on a remote machine, it gives you the `scp` command to fetch them, and where artifacts are available it can publish the page with the posters and video after asking. To post them, move them to your phone with what you already use (cloud drive, AirDrop, a message to yourself).
 
 ## Privacy
 
@@ -87,9 +95,11 @@ python3 $S/compute_stats.py --name "Alex" --year 2026 --lang en --git git.json -
 python3 $S/estimate.py stats.json --retention retention-laptop.json --suggest-plans plans-suggested.json
 python3 $S/estimate.py stats.json --plans plans.json --out estimate.json
 python3 $S/compute_stats.py --name "Alex" --year 2026 --lang en --git git.json --usage usage-claude.json --logs logs.json --estimate estimate.json --out stats.json
-python3 $S/build_wrapped.py stats.json wrapped.html
-python3 $S/render_share.py wrapped.html images/
-python3 $S/render_reel.py wrapped.html wrapped-story.mp4
+python3 $S/build_wrapped.py stats.json out/wrapped.html
+python3 $S/render_share.py out/wrapped.html out/posters/
+python3 $S/render_reel.py out/wrapped.html out/wrapped-story.mp4 --max-mb 15
+python3 $S/machine_kit.py --os windows --machine pc --year 2026     # one line to paste on another machine
+python3 $S/import_machine.py ai-wrapped-pc.zip --work .            # then add its files to compute_stats
 ```
 
 To try it without your data, from the repository root:

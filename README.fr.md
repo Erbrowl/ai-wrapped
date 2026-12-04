@@ -63,7 +63,15 @@ Le skill `collect` commence par chercher jusqu'où remonte ton historique : `ret
 
 Pour les mois sans journaux, le skill `estimate` peut extrapoler à partir de l'abonnement que tu avais alors, prérempli à partir de ces indices et confirmé par toi mois par mois. La méthode, la fourchette et un indice de confiance te sont expliqués dans la conversation ; la story n'affiche qu'un total.
 
-**Avant de lancer Claude Code sur une autre machine** : Claude Code efface les transcriptions plus anciennes que `cleanupPeriodDays` (30 jours par défaut), et ce nettoyage peut se faire à son démarrage. Sur une machine où il n'a pas tourné depuis un moment, lance d'abord `retention_scan.py` et `claude_logs_stats.py` avec Python seul (voir `plugins/ai-wrapped/references/machine_prompt.md`), ou règle à la main `"cleanupPeriodDays": 3650` dans le `~/.claude/settings.json` de cette machine. Installe le plugin ensuite. Le même réglage garde ton historique jusqu'au prochain Wrapped.
+## Plusieurs machines
+
+Dis à Claude quelles autres machines tu utilises (PC Windows, Mac, portable du travail, WSL, serveur) et leur système. Pour chacune, il te donne une seule ligne à coller dans PowerShell ou un terminal là-bas : elle n'a besoin que de Python 3, sans rien télécharger ni installer, et lit Claude Code, Codex, T3 Code (s'il est là) et, si tu le demandes, git. Elle écrit `ai-wrapped-<machine>.zip` (des comptes et des dates) dans le dossier courant. Ramène ce fichier sur ta machine principale (copie, dossier partagé, clé USB, ou pièce jointe dans la conversation) : Claude le vérifie, le décompresse et l'ajoute aux totaux, en te prévenant si un dossier a été lu deux fois.
+
+**Ne lance pas Claude Code sur cette machine avant la ligne** : Claude Code efface les transcriptions plus anciennes que `cleanupPeriodDays` (30 jours par défaut), et ce nettoyage peut se faire à son démarrage. Pour garder ton historique jusqu'au prochain Wrapped, règle à la main `"cleanupPeriodDays": 3650` dans le `~/.claude/settings.json` de cette machine.
+
+## Où arrivent les résultats
+
+Tout va dans ton dossier de travail (`~/ai-wrapped-<année>/` par défaut), les livrables dans `out/` : `wrapped.html`, `posters/` et `wrapped-story.mp4`. Claude te donne leurs chemins et propose de les ouvrir ; s'il tourne sur une machine distante, il te donne la commande `scp` pour les récupérer, et là où les artefacts existent il peut publier la page avec les posters et la vidéo, après te l'avoir demandé. Pour les poster, passe-les sur ton téléphone avec ce que tu utilises déjà (drive, AirDrop, un message à toi-même).
 
 ## Confidentialité
 
@@ -87,9 +95,11 @@ python3 $S/compute_stats.py --name "Alex" --year 2026 --lang fr --git git.json -
 python3 $S/estimate.py stats.json --retention retention-portable.json --suggest-plans plans-suggested.json
 python3 $S/estimate.py stats.json --plans plans.json --lang fr --out estimate.json
 python3 $S/compute_stats.py --name "Alex" --year 2026 --lang fr --git git.json --usage usage-claude.json --logs logs.json --estimate estimate.json --out stats.json
-python3 $S/build_wrapped.py stats.json wrapped.html
-python3 $S/render_share.py wrapped.html images/
-python3 $S/render_reel.py wrapped.html wrapped-story.mp4
+python3 $S/build_wrapped.py stats.json out/wrapped.html
+python3 $S/render_share.py out/wrapped.html out/posters/
+python3 $S/render_reel.py out/wrapped.html out/wrapped-story.mp4 --max-mb 15
+python3 $S/machine_kit.py --os windows --machine pc --year 2026     # une ligne à coller sur une autre machine
+python3 $S/import_machine.py ai-wrapped-pc.zip --work .            # puis ajouter ses fichiers à compute_stats
 ```
 
 Pour essayer sans tes données, depuis la racine du dépôt :
