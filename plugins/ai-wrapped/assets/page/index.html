@@ -30,6 +30,8 @@ window.WRAPPED=null;
 const W0=window.WRAPPED||{name:"Toi",year:new Date().getFullYear()};
 const G=W0.git,U=W0.usage,Y=W0.year,E=W0.estimate,T=W0.t3;
 const LG=W0.lang==="fr"?"fr":"en",LOC=LG==="fr"?"fr-FR":"en-US";
+/* a stats.json older than the title choice is a Claude Wrapped; ai null means generic wording */
+const TTL=W0.title||"Claude Wrapped",AI="ai" in W0?W0.ai:"Claude";
 /* every visible string, per language */
 const S={en:{
 {{include strings.en.js}}

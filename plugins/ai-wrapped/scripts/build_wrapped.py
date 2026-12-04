@@ -3,7 +3,7 @@
 
 Usage: python3 build_wrapped.py stats.json wrapped.html
 """
-import json, os, re, sys
+import html as H, json, os, re, sys
 
 if len(sys.argv) != 3:
     sys.exit("usage: build_wrapped.py stats.json out.html")
@@ -17,7 +17,9 @@ marker = "window.WRAPPED=null;"
 if marker not in tpl:
     sys.exit("template marker not found")
 html = tpl.replace(marker, "window.WRAPPED=" + blob + ";", 1)
-html = html.replace("<title>Claude Wrapped</title>", f"<title>Claude Wrapped {data.get('year', '')}</title>", 1)
+title = H.escape(data.get("title") or "Claude Wrapped")
+html = html.replace("<title>Claude Wrapped</title>", f"<title>{title} {data.get('year', '')}</title>", 1)
+html = html.replace('aria-label="Claude Wrapped"', f'aria-label="{title}"', 1)
 os.makedirs(os.path.dirname(os.path.abspath(sys.argv[2])), exist_ok=True)
 open(sys.argv[2], "w", encoding="utf-8").write(html)
 print(f"wrote {sys.argv[2]} ({len(html) // 1024} KB)")

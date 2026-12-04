@@ -1,7 +1,7 @@
 /* ===== images à partager (posters monochromes façon export de fin d'année) ===== */
 const XC={cor:["#f39a8e","rgba(246,115,95,.55)"],lime:["#cdec74","rgba(198,240,77,.5)"],lav:["#a7a2f5","rgba(130,120,255,.6)"]};
 const initial=esc((W0.name||"?").trim()[0]||"?").toUpperCase();
-const foot=`<div class="xf"><i>${initial}</i><span>CLAUDE WRAPPED ${Y}</span></div>`;
+const foot=`<div class="xf"><i>${initial}</i><span>${esc(TTL.toUpperCase())} ${Y}</span></div>`;
 const mySc=()=>`<svg viewBox="0 22 90 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${scene(peakH??0).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</svg>`;
 const holoX=(m,i,n,pc)=>`<div class="holo"><div class="art">${cover(m.name)}</div><h3>${esc(m.name)}</h3><div class="st"><div>${S.share}<b>${S.pct(pc)}</b></div><div>${S.rank}<b>${i+1} / ${n}</b></div></div><span class="v">WRAPPED ${Y}</span><span class="no">${S.no(i+1)}</span></div>`;
 const XP={};
@@ -27,5 +27,5 @@ const xmap={livres:"livres",runs:"semaines",commits:"papier",recap:"recap",token
 const xpEl=document.createElement("div");xpEl.className="xp";xpEl.setAttribute("aria-hidden","true");$("frame").appendChild(xpEl);
 const fitX=()=>xpEl.querySelectorAll(".xn,.xh,.xg .k,.xg ol li,.xlist strong").forEach(el=>{if(!("fs" in el.dataset))el.dataset.fs=el.style.fontSize||"";el.style.fontSize=el.dataset.fs;let fs=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&n<30){fs*=.94;el.style.fontSize=fs+"px";n++}});
 const showX=k=>{const s=XP[k];if(!s)return false;const c=XC[s.pal];xpEl.style.setProperty("--x",c[0]);xpEl.style.setProperty("--xg",c[1]);xpEl.innerHTML=`<canvas></canvas>${s.html}${foot}`;const dd=xpEl.querySelector(".xdocs");if(dd&&docs)dd.innerHTML=docs.innerHTML;document.documentElement.classList.add("xmode");lava(xpEl.querySelector("canvas"),s.pal,s.spec,hash(k)%7);fitX();return true};
-const soloTitle=S.solo(Y,W0.name);
+const soloTitle=S.solo(TTL,Y,W0.name);
 $("shr").textContent=S.shareBtn;[["bp",S.prev],["back",S.prev],["tl",S.prev],["bn",S.next],["tr",S.next]].forEach(([id,l])=>$(id).setAttribute("aria-label",l));

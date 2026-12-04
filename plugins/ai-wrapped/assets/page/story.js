@@ -9,7 +9,8 @@ const peakH=PF.peak_hour??null,CHR=PF.chrono??(peakH<5?0:peakH<8?1:peakH<12?2:pe
 const ARC=PF.archetype,ST=ARC||G?.persona;
 
 /* échelle absolue des tokens sur l'année : du simple curieux à l'usage intensif sur abonnement Max */
-const LVL=[[0,"#9d97ff"],[1e7,"#5fe0e6"],[1e8,"#c6f04d"],[5e8,"#f6735f"],[1e9,"#9d97ff"],[3e9,"#5fe0e6"],[1e10,"#c6f04d"],[2e10,"#f6735f"],[5e10,"#9d97ff"]].map(([v,c],i)=>[v,S.lvl[i][0],c,S.lvl[i][1]]);
+const LV=S.lvl(esc(AI));
+const LVL=[[0,"#9d97ff"],[1e7,"#5fe0e6"],[1e8,"#c6f04d"],[5e8,"#f6735f"],[1e9,"#9d97ff"],[3e9,"#5fe0e6"],[1e10,"#c6f04d"],[2e10,"#f6735f"],[5e10,"#9d97ff"]].map(([v,c],i)=>[v,LV[i][0],c,LV[i][1]]);
 const TOOLF=S.tools;
 const lvlOf=v=>{let q=LVL[0];for(const z of LVL)if(v>=z[0])q=z;return q};
 const barsH=(arr,peak,cls="")=>{const m=Math.max(...arr)||1;return `<div class="bars ${cls}" aria-hidden="true">${arr.map((v,j)=>`<i class="${j===peak?"hot":""}" style="height:${Math.max(2,v/m*100).toFixed(1)}%;--j:${j}"></i>`).join("")}</div>`};
@@ -62,7 +63,7 @@ if(T?.work_streak)card("sw1","seance",`<div ${R(0,"","width:34cqw;height:34cqw;m
 else if(LGS?.longest_h>=3)card("sw1","seance",`<p ${R(0,"eb lime")}>${S.longEb}</p><p ${R(1,"num lime")}>${Math.round(LGS.longest_h)} h</p><p ${R(2,"lab lime")}>${S.longLab}</p><p ${R(3,"sub")}>${S.longSub(esc(LGS.longest_date))}</p>`,{share:true});
 /* statut : l'archétype d'agent quand il existe, sinon le persona git ; avec les deux, le persona en seconde ligne */
 if(ST){
- card("purple","etincelles",`${place("term",4,13,34,-12,0)}${place("branch",64,11,28,10,1.2)}${place("heart",8,63,26,-8,2)}${place("mug",60,64,30,8,.6)}${place("bolt",40,80,18,14,1.6)}<h2 ${R(0,"t tl")}>${S.sparkT}</h2><p ${R(1,"sub")}>${S.sparkS}</p>`,{dur:4500});
+ card("purple","etincelles",`${place("term",4,13,34,-12,0)}${place("branch",64,11,28,10,1.2)}${place("heart",8,63,26,-8,2)}${place("mug",60,64,30,8,.6)}${place("bolt",40,80,18,14,1.6)}<h2 ${R(0,"t tl")}>${S.sparkT(esc(AI))}</h2><p ${R(1,"sub")}>${S.sparkS}</p>`,{dur:4500});
  card("stars","statut",`<svg ${R(0,"","width:64cqw;height:50cqw")} viewBox="0 0 200 160" aria-hidden="true" id="docs"></svg><p ${R(1,"eb lav")}>${S.statusEb}</p><h2 ${R(2,"t tl lav")}>${esc(ST.title)}</h2><p ${R(3,"sub")}>${esc(ST.text)}</p>${ARC&&G?`<p ${R(4,"sub")}>${S.gitAlso(esc(G.persona.title).replace(/^./,c=>c.toLowerCase()))}</p>`:""}`,{share:true})}
 if(G){
  card("lv2","commits",`<p ${R(0,"eb lime")}>${S.codeEb}</p><p ${R(1,"num lime")}>${nf(G.commits)}</p><p ${R(2,"lab lime")}>${S.commits}</p><p ${R(3,"sub")}>${S.codeSub(nf(G.lines_added),cm(EQ.paper))}</p>`);
@@ -94,9 +95,9 @@ card("ripple","wow",`<h2 ${R(0,"t tl lav")}>${S.wow}</h2><p ${R(1,"sub")}>${S.wo
 const kp=[];if(TOK)kp.push([S.kTok,shortU(TOK)]);if(VAL)kp.push([S.kVal,S.usd(nf(VAL))]);if(PR)kp.push([S.kPr,nf(PR.prompts)]);else if(U?.sessions)kp.push([S.kSess,nf(U.sessions)]);if(T?.work_streak)kp.push([S.kRec,T.work_streak.time]);else if(T?.run_hours)kp.push([S.kRun,nf(T.run_hours)+" h"]);if(kp.length<4&&G)kp.push([S.kCom,nf(G.commits)]);
 const col=(t,a)=>a.length?`<div><h4>${t}</h4><ol>${a.slice(0,5).map((x,i)=>`<li><span>${i+1}</span>${esc(x)}</li>`).join("")}</ol></div>`:"";
 const banner=(()=>{let o="";for(let i=8;i>=0;i--)o+=`<ellipse cx="50" cy="54" rx="${10+i*9.5}" ry="${5+i*5.4}" fill="none" stroke="${[P.cor,P.lime,P.vio,P.cy,P.lime,P.blu][i%6]}" stroke-width="4.4"/>`;return `<svg viewBox="0 0 100 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="bl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><rect width="100" height="48" fill="#1e1e1e"/><g filter="url(#bl)">${o}</g><text x="50" y="29" text-anchor="middle" font-family="Anybody" font-weight="900" font-stretch="150%" font-size="13" fill="#fff">${esc(W0.name)}</text></svg>`})();
-card("none","recap",`<div ${R(0,"recap")}><div class="art">${banner}</div><div class="two">${col(S.topP,projs.map(p=>p.name))}${col(S.topM,ml.map(m=>m.name))}${kp.slice(0,4).map(([a,b])=>`<div><h4>${a}</h4><div class="k">${esc(b)}</div></div>`).join("")}</div>${ST?`<div><h4>${S.status}</h4><div class="k kw">${esc(ST.title)}</div></div>`:""}<div class="ft"><span>CLAUDE WRAPPED ${Y}</span><span>${S.recapFt}</span></div></div>`,{recap:true,share:true,dur:9000});
+card("none","recap",`<div ${R(0,"recap")}><div class="art">${banner}</div><div class="two">${col(S.topP,projs.map(p=>p.name))}${col(S.topM,ml.map(m=>m.name))}${kp.slice(0,4).map(([a,b])=>`<div><h4>${a}</h4><div class="k">${esc(b)}</div></div>`).join("")}</div>${ST?`<div><h4>${S.status}</h4><div class="k kw">${esc(ST.title)}</div></div>`:""}<div class="ft"><span>${esc(TTL.toUpperCase())} ${Y}</span><span>${S.recapFt}</span></div></div>`,{recap:true,share:true,dur:9000});
 
-$("hdt").textContent="Claude Wrapped "+Y;
+$("hdt").textContent=TTL+" "+Y;
 /* vidéo : #reel=id:secondes,id:secondes… ne garde que ces cartes, dans cet ordre */
 const RL=(location.hash.match(/^#reel=([a-z0-9:.,-]+)$/)||[])[1];
 if(RL){const L=RL.split(",").map(x=>x.split(":")).map(([k,sec])=>{const c=C.find(z=>z.k===k);return c?{...c,dur:+sec*1000}:null}).filter(Boolean);C.splice(0,C.length,...L)}

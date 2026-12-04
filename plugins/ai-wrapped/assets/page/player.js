@@ -30,9 +30,9 @@ $("tl").addEventListener("click",tap(-1));$("tr").addEventListener("click",tap(1
 $("bp").addEventListener("click",()=>go(-1));$("bn").addEventListener("click",()=>go(1));$("back").addEventListener("click",()=>go(-1));
 $("pp").addEventListener("click",()=>{paused=!paused;setPP()});
 const toast=m=>{const e=$("toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1600)};
-const recapTxt=()=>S.recapTxt(Y,kp.map(([a,b])=>`${a} ${b}`).join(", "),projs[0]?.name,ml[0]?.name,ST?.title);
+const recapTxt=()=>S.recapTxt(TTL,Y,kp.map(([a,b])=>`${a} ${b}`).join(", "),projs[0]?.name,ml[0]?.name,ST?.title);
 let wasPaused=false;
-const exitShare=()=>{document.documentElement.classList.remove("share","solo");$("hdt").textContent="Claude Wrapped "+Y;paused=wasPaused;setPP();drawAll();fitAll()};
+const exitShare=()=>{document.documentElement.classList.remove("share","solo");$("hdt").textContent=TTL+" "+Y;paused=wasPaused;setPP();drawAll();fitAll()};
 const exitX=()=>{document.documentElement.classList.remove("xmode");xpEl.innerHTML="";paused=wasPaused;setPP()};
 $("shr").addEventListener("click",async e=>{e.stopPropagation();const xk=xmap[C[cur].k];if(xk&&XP[xk]){if(C[cur].recap){try{await navigator.clipboard.writeText(recapTxt())}catch(_){}}wasPaused=paused;paused=true;setPP();showX(xk);setTimeout(()=>document.addEventListener("click",exitX,{once:true}),100);return}if(C[cur].recap){try{await navigator.clipboard.writeText(recapTxt());toast(S.copied)}catch(_){}}
  wasPaused=paused;paused=true;setPP();if(C[cur].counter)finalCount();if(C[cur].tick){cancelAnimationFrame(raf2);$("dtk").textContent=$("dtk").dataset.final}
