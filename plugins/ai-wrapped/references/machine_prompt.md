@@ -1,39 +1,56 @@
-# Prompt à donner à un agent sur un autre poste (PC, poste pro, WSL, devcontainers)
+# Collecting on another machine (work laptop, Windows, WSL, devcontainers)
 
-Copie ce prompt dans une session Claude sur le poste concerné. Il cherche toutes les traces locales d'agents (T3, Claude Code en terminal ou dans VS Code, sous Windows, WSL ou devcontainers) et produit des fichiers à passer à `compute_stats.py`.
+## Preferred: install the plugin there
+
+In Claude Code on that machine:
 
 ```
-Je prépare un « Wrapped » de mon année avec mes agents IA. Fais l'inventaire de toutes les traces d'agents sur ce poste et sors des statistiques agrégées. Uniquement des compteurs et des dates : aucun prompt, message, titre, chemin de fichier, nom de projet ou nom de client dans les résultats. Lecture seule partout, aucune modification.
+/plugin marketplace add Erbrowl/ai-wrapped
+/plugin install ai-wrapped@ai-wrapped
+```
 
-1. Inventaire (montre-le-moi avant de calculer) :
-   - Côté Windows et dans chaque distribution WSL (wsl -l -v ; dans WSL, le home Windows est sous /mnt/c/Users/...) : dossiers .claude (projects/*.jsonl = sessions Claude Code, y compris celles de l'extension VS Code), dossiers .t3 (base userdata/statev2.sqlite et usage-scan-cache-v*.json), variable CLAUDE_CONFIG_DIR.
-   - Volumes Docker et dossiers persistants de devcontainers qui contiennent un .claude (docker volume ls, docker volume inspect ; dossiers montés sur /root/.claude ou /home/*/.claude).
-   - Pour chaque emplacement : nombre de fichiers, plage de dates, et s'il est déjà couvert par le cache d'usage de T3 (clé "sources" du cache). Un même journal ne doit jamais être compté deux fois.
-   - Par quel compte passe chaque emplacement : abonnement Claude personnel, ou passerelle ou clé API d'entreprise (ANTHROPIC_BASE_URL, ANTHROPIC_API_KEY, réglages "env" de settings.json, apiKeyHelper). Donne seulement la catégorie, jamais la clé ni l'URL.
+Then run the collectors described in the `ai-wrapped:collect` skill on that machine (`claude_logs_stats.py`,
+`codex_logs_stats.py`, `t3_stats.py`), with a machine label in the output names, and copy the JSON files
+into the work directory. They hold counts and dates only.
 
-2. Pour T3 (s'il est présent) : ~/t3-stats-<poste>.json, en suivant exactement les règles et la forme de ce schéma :
+## Fallback: give this prompt to an agent on that machine
+
+When the plugin cannot be installed there (company policy, no Claude Code, only the VS Code extension),
+paste this prompt into a Claude session on that machine. It looks for every local agent trace (T3, Claude
+Code in a terminal or in VS Code, on Windows, WSL or devcontainers) and writes files for `compute_stats.py`.
+
+```
+I am preparing a "Wrapped" of my year with my AI agents. Take an inventory of every agent trace on this machine and output aggregated statistics. Counts and dates only: no prompt, message, title, file path, project name or client name in the results. Read-only everywhere, change nothing.
+
+1. Inventory (show it to me before computing):
+   - On Windows and in each WSL distribution (wsl -l -v; inside WSL, the Windows home is under /mnt/c/Users/...): .claude folders (projects/*.jsonl = Claude Code sessions, including those of the VS Code extension), .t3 folders (userdata/statev2.sqlite database and usage-scan-cache-v*.json), the CLAUDE_CONFIG_DIR variable.
+   - Docker volumes and persistent devcontainer folders that contain a .claude (docker volume ls, docker volume inspect; folders mounted on /root/.claude or /home/*/.claude).
+   - For each location: number of files, date range, and whether the T3 usage cache already covers it (its "sources" key). A log must never be counted twice.
+   - Which account each location goes through: personal Claude subscription, or company gateway or API key (ANTHROPIC_BASE_URL, ANTHROPIC_API_KEY, "env" settings in settings.json, apiKeyHelper). Give only the category, never the key or the URL.
+
+2. For T3 (if present): ~/t3-stats-<machine>.json, following exactly the rules and the shape of this schema:
 {
-    "period": {"start": "AAAA-MM-JJ", "end": "AAAA-MM-JJ"},
-    "activity_since": "AAAA-MM-JJ ou null (date à partir de laquelle runs et appels d'outils sont complets)",
+    "period": {"start": "YYYY-MM-DD", "end": "YYYY-MM-DD"},
+    "activity_since": "YYYY-MM-DD or null (date from which runs and tool calls are complete)",
     "threads_user": 0, "threads_subagent": 0, "projects": 0,
     "prompts": 0, "assistant_messages": 0,
-    "runs": 0, "run_hours_total": 0.0, "longest_run": {"minutes": 0.0, "date": "AAAA-MM-JJ"},
+    "runs": 0, "run_hours_total": 0.0, "longest_run": {"minutes": 0.0, "date": "YYYY-MM-DD"},
     "tool_calls": {"command_execution": 0, "file_change": 0, "web_search": 0, "dynamic_tool": 0, "subagent": 0},
     "tool_failures": 0, "files_changed_distinct": 0, "pull_requests": 0,
-    "longest_thread": {"items": 0, "date": "AAAA-MM-JJ"},
-    "longest_work_streak_hours": {"hours": 0.0, "date": "AAAA-MM-JJ", "rule": "activité continue avec des pauses de moins de 30 min"},
-    "prompts_by_day": {"AAAA-MM-JJ": 0},
-    "prompts_by_hour": [24 entiers, de 0 h à 23 h],
-    "prompts_by_weekday": [7 entiers, du lundi au dimanche],
-    "usage": {"start": "AAAA-MM-JJ", "end": "AAAA-MM-JJ", "sessions": 0, "total_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0,
-              "by_model": {"nom-du-modèle": 0}, "by_day": {"AAAA-MM-JJ": 0}}
+    "longest_thread": {"items": 0, "date": "YYYY-MM-DD"},
+    "longest_work_streak_hours": {"hours": 0.0, "date": "YYYY-MM-DD", "rule": "continuous activity with pauses under 30 min"},
+    "prompts_by_day": {"YYYY-MM-DD": 0},
+    "prompts_by_hour": [24 integers, from 0 to 23 h],
+    "prompts_by_weekday": [7 integers, Monday to Sunday],
+    "usage": {"start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "sessions": 0, "total_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0,
+              "by_model": {"model-name": 0}, "by_day": {"YYYY-MM-DD": 0}}
    }
-   Règles : base ouverte en lecture seule sans copie ; heure locale ; seuls les prompts que j'ai tapés comptent (pas les sous-agents ni les notifications) ; tables v2 seulement si des fils anciens y ont été importés ; activity_since = date à partir de laquelle runs et appels d'outils sont complets.
+   Rules: database opened read-only without a copy; local time; only the prompts I typed count (not subagents nor notifications); v2 tables only if old threads were imported into them; activity_since = date from which runs and tool calls are complete.
 
-3. Pour chaque emplacement de journaux Claude Code NON couvert par T3 :
-   - logs-<poste>-<lieu>.json avec : sessions, prompts (messages que j'ai tapés, hors tool_result, isMeta et isSidechain), replies, start, end, active_days, tools (nombre d'appels par nom d'outil), tool_calls, files_edited (fichiers distincts touchés par Edit, Write, MultiEdit et NotebookEdit), models (messages par modèle), longest_session_h, longest_session_date, prompt_hours (24 entiers), busiest_prompt_day [date, nombre].
-   - usage-<poste>-<lieu>.json : la sortie de `npx -y ccusage@latest daily --json` avec CLAUDE_CONFIG_DIR pointé sur ce dossier. Si npx n'est pas disponible, ou si une politique du poste l'interdit, dis-le et passe.
-   - <lieu> est une étiquette générique (windows, wsl, devcontainer-1…), pas un nom de projet.
+3. For each Claude Code log location NOT covered by T3:
+   - logs-<machine>-<place>.json with: sessions, prompts (messages I typed, excluding tool_result, isMeta and isSidechain), replies, start, end, active_days, tools (calls per tool name), tool_calls, files_edited (distinct files touched by Edit, Write, MultiEdit and NotebookEdit), models (messages per model), longest_session_h, longest_session_date, prompt_hours (24 integers), busiest_prompt_day [date, count].
+   - usage-<machine>-<place>.json: the output of `npx -y ccusage@latest daily --json` with CLAUDE_CONFIG_DIR pointed at that folder. If npx is not available, or a policy of this machine forbids it, say so and skip.
+   - <place> is a generic label (windows, wsl, devcontainer-1...), not a project name.
 
-4. Pour finir, un résumé de quelques lignes : les fichiers produits, ce que couvre chacun (dates, compte personnel ou d'entreprise), les doublons écartés, et ce dont tu n'es pas sûr. Rappelle que Claude Code efface par défaut ses journaux après 30 jours.
+4. To finish, a summary of a few lines: the files produced, what each covers (dates, personal or company account), the duplicates set aside, and what you are unsure of. Remind me that Claude Code deletes its logs after 30 days by default.
 ```

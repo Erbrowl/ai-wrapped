@@ -1,0 +1,71 @@
+---
+name: html
+description: Computes stats.json from the collected sources and builds the self-contained animated HTML story of an AI Wrapped, then delivers it as an Artifact or a file. Use after ai-wrapped:collect and ai-wrapped:estimate, or when the user asks to (re)build their Wrapped page.
+---
+
+# Build the HTML story
+
+Talk to the user in their language and pass `--lang en|fr` to match (`fr` when the user writes French,
+`en` otherwise). The page text, dates, numbers, posters and video all follow this value.
+
+A self-contained HTML page: a phone-format story that plays by itself, in the spirit of year-end Wrapped
+recaps (charcoal background, blurred thermal waves at top and bottom, iridescent ribbons, wide colored
+titles, a counter that runs away, question then answer, floating objects before the status, a portal to
+the "dev space", a countdown, holographic trading cards, light speed, final recap). No brand logo.
+
+## Compute and build
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/compute_stats.py --name "Alex" --year 2026 --lang en \
+  --git git.json \
+  --usage usage-claude-laptop.json --usage usage-codex.json --usage-manual usage-manual.json \
+  --logs logs-laptop.json --logs codex-logs.json --t3 t3-stats.json \
+  --chat chat-stats.json --first-chat "2026-01-13|Write a backup script" \
+  --estimate estimate.json \
+  --group "Orbit=orbit-app,orbit-infra" --desc "Orbit=Trip planner" \
+  --exclude client-confidential-repo --out stats.json
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/build_wrapped.py stats.json wrapped.html
+```
+
+- Only `--name` is required; pass what `ai-wrapped:collect` produced. `--usage`, `--logs` and `--t3` repeat.
+- `--group` merges repositories under one project name (a single member renames), `--desc` adds a
+  one-line description, `--exclude` drops a repository.
+- `--estimate`: its `total_tokens` becomes the only token total of the page. Without it, the measured total.
+- `--first-chat` only with a title the user approved.
+- **Privacy**: repository names appear on the page. Before building, show the list to the user and offer to
+  exclude or rename client or internal repositories.
+- Read the summary `compute_stats.py` prints. Flag any odd figure (zero commits, dates outside the year,
+  author badly filtered) before building the page.
+
+## Deliver
+
+- If the Artifact tool is available, publish `wrapped.html` as an artifact (title "Claude Wrapped 2026").
+  Otherwise give the HTML file.
+- Never hand-edit the template for one person: everything goes through `stats.json`. To change the design,
+  edit `${CLAUDE_PLUGIN_ROOT}/assets/template.html`; the `window.WRAPPED=null;` marker must stay.
+- In the reply, say in one line which sources were used and over which period.
+
+## The cards
+
+In order, each one only if its data exists. Each card carries one idea: a number, its label, at most one
+short sentence.
+
+intro · "Let's start at the beginning" (the date scrolls up to the first conversation) · claude.ai
+conversations · "It was a year rich in tokens" then a counter on an absolute 9-level scale with geeky names
+(Hello, world < 10 M, Prompt kiddie, Vibe coder 100 M, Context overflow 500 M, 10x engineer 1 B, It's over
+9000 3 B, 429 Too Many Requests 10 B, GPU shortage 20 B, Singularity 50 B, each with a short line shown once
+the counter stops; the estimate's total if there is one) · output tokens as "times Les Misérables" · cache
+share · biggest day (with the bars of the last 90 days) · question then favorite hour ("Night owl?", with
+the 24-hour bars) · sessions then favorite agents · prompts · actions per prompt and tools · agent working
+hours · longest session · "sparks were flying" then dev status (from conventional commit prefixes) ·
+commits · peak hour · streak · project countdown (#3, #2, #1, top 5, generated thermal covers) · portal
+then dev space (blurred glowing illustration, sky and text from the favorite hour) · booster pack, holo
+cards #3, #2, #1 and top models (share of tokens) · "Oh, and one more thing!" then first commit · the year ·
+"Wow, what a year!" · recap.
+
+Playback is automatic (3 to 9 s per card). Tap right to go forward, left or the top arrow to go back, long
+press to pause. "Share the story" shows the card alone for a screenshot (and copies the recap text on the
+last one). On a computer, arrow keys and the space bar work too.
+
+Big numbers and titles shrink by themselves when they overflow, and a crowded card tightens. Still check
+the phone-format rendering if you add cards.
