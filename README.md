@@ -58,7 +58,7 @@ Rien ne quitte ta machine : les scripts lisent tes fichiers en local et la page 
 
 ## Scripts
 
-Tout est dans `plugins/ai-wrapped/skills/ai-wrapped/scripts`. Claude les enchaîne pour toi, mais tu peux aussi les lancer à la main :
+Tout est dans `plugins/ai-wrapped/scripts`. Claude les enchaîne pour toi, mais tu peux aussi les lancer à la main :
 
 ```
 python3 collect_git.py --root ~/code --author "ton@email" --year 2026 > git.json
@@ -71,7 +71,7 @@ python3 render_reel.py wrapped.html wrapped-story.mp4
 Pour essayer sans tes données, depuis la racine du dépôt :
 
 ```
-python3 plugins/ai-wrapped/skills/ai-wrapped/scripts/build_wrapped.py examples/demo-stats.json demo.html
+python3 plugins/ai-wrapped/scripts/build_wrapped.py examples/demo-stats.json demo.html
 ```
 
 ## Avertissement

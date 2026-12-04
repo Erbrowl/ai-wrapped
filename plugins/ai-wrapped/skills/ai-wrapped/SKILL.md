@@ -21,7 +21,7 @@ Toutes les sources sont facultatives : une carte sans données n'apparaît pas.
 ### 1. Commits git
 
 ```bash
-python3 scripts/collect_git.py --root ~/code --author moi@mail.com --author "Mon Nom" --year 2026 --out git.json
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/collect_git.py --root ~/code --author moi@mail.com --author "Mon Nom" --year 2026 --out git.json
 ```
 
 - `--root` cherche les dépôts jusqu'à 4 niveaux (dépôts nus compris), `--repo` en ajoute un précis.
@@ -57,8 +57,8 @@ Recopie les chiffres tels qu'ils sont affichés. N'en invente aucun : une clé i
 ### 2 bis. T3 Code et autres postes
 
 T3 Code garde une base locale bien plus ancienne que les journaux de Claude Code, et un cache d'usage par jour et par modèle. Le plus simple est de faire extraire ces données par un agent qui tourne sur la machine :
-- **Machine avec T3** : donne-lui le prompt de `references/t3_prompt.md`. Il produit `t3-stats.json`, que tu passes avec `--t3` (option répétable, une par machine).
-- **Autre poste** (PC pro, WSL, extension VS Code, devcontainers) : donne-lui `references/machine_prompt.md`. Il fait l'inventaire, puis produit des fichiers `t3-stats-*.json`, `logs-*.json` et `usage-*.json`.
+- **Machine avec T3** : donne-lui le prompt de `${CLAUDE_PLUGIN_ROOT}/references/t3_prompt.md`. Il produit `t3-stats.json`, que tu passes avec `--t3` (option répétable, une par machine).
+- **Autre poste** (PC pro, WSL, extension VS Code, devcontainers) : donne-lui `${CLAUDE_PLUGIN_ROOT}/references/machine_prompt.md`. Il fait l'inventaire, puis produit des fichiers `t3-stats-*.json`, `logs-*.json` et `usage-*.json`.
 
 `compute_stats.py` **additionne** toutes les sources d'usage (`--usage` et l'usage contenu dans `--t3`). Ne passe donc jamais un export ccusage pour des journaux que le cache de T3 compte déjà : ce serait un doublon. Ne mélange pas non plus usage personnel et usage payé par l'employeur dans le calcul de rentabilité, sans le dire.
 
@@ -87,16 +87,16 @@ Si tu as les outils d'historique des conversations, retrouve la plus ancienne de
 
 ### 4. Journaux Claude Code (facultatif)
 
-`python3 scripts/claude_logs_stats.py --out logs-NOM_MACHINE.json` sur chaque machine (sous Windows : `--dir "%USERPROFILE%\.claude\projects"`). Il ne sort que des compteurs (sessions, prompts, appels d'outils, fichiers modifiés, plus longue session). Ils alimentent les cartes prompts, actions par prompt, fichiers et plus longue session quand il n'y a pas de données T3.
+`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/claude_logs_stats.py --out logs-NOM_MACHINE.json` sur chaque machine (sous Windows : `--dir "%USERPROFILE%\.claude\projects"`). Il ne sort que des compteurs (sessions, prompts, appels d'outils, fichiers modifiés, plus longue session). Ils alimentent les cartes prompts, actions par prompt, fichiers et plus longue session quand il n'y a pas de données T3.
 
 ## Calcul et génération
 
 ```bash
-python3 scripts/compute_stats.py --name "Prénom" --year 2026 \
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/compute_stats.py --name "Prénom" --year 2026 \
   --git git.json --usage usage-pc.json --usage usage-devbox.json --usage-manual usage-manual.json \
   --group "Orbit=orbit-app,orbit-infra" --desc "Orbit=Planificateur de trajets" \
   --exclude depot-client-confidentiel --out stats.json
-python3 scripts/build_wrapped.py stats.json wrapped.html
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/build_wrapped.py stats.json wrapped.html
 ```
 
 - `--group` fusionne plusieurs dépôts sous un nom de projet, `--desc` ajoute une ligne de description, `--exclude` retire un dépôt.
@@ -106,16 +106,16 @@ python3 scripts/build_wrapped.py stats.json wrapped.html
 ## Livraison
 
 - Si l'outil Artifact est disponible, publie `wrapped.html` comme artifact (titre « Claude Wrapped 2026 »). Sinon, envoie le fichier HTML.
-- Ne retouche pas le modèle à la main pour une personne : tout passe par `stats.json`. Pour changer le design, modifie `assets/template.html` (le marqueur `window.WRAPPED=null;` doit rester).
+- Ne retouche pas le modèle à la main pour une personne : tout passe par `stats.json`. Pour changer le design, modifie `${CLAUDE_PLUGIN_ROOT}/assets/template.html` (le marqueur `window.WRAPPED=null;` doit rester).
 - Dans ta réponse, dis en une ligne quelles sources ont été prises en compte et sur quelle période.
 
 ## Images à partager en story
 
-`python3 scripts/render_share.py wrapped.html images/` exporte jusqu'à 15 posters PNG en 1080×1920, sur le modèle des images que les Wrapped de fin d'année génèrent quand on appuie sur « Partager » (et non des captures de la story) : une seule couleur de texte par image, titre qui tutoie la personne, comme le reste du Wrapped, et une petite phrase complice quand elle a du sens (selon le palier de tokens, l'heure préférée, l'outil n° 1…) (« Tes tokens de l'année », « Ton heure préférée », « Tes outils préférés »), fond granuleux avec une tache thermique organique, gros chiffre avec halo, pastille ronde à l'initiale de la personne et « CLAUDE WRAPPED 2026 » en pied de page. Images : `recap` (objets chromés, top projets et top modèles, tokens, statut), `favoris` (projet, modèle, agent et outil préférés), `tokens`, quatre équivalents rigolos (`anneaux` : séance record en « fois le Seigneur des anneaux en version longue », trilogie comptée 12 h 06 ; `livres` : tokens écrits en « fois Les Misérables » à 750 000 tokens l'exemplaire ; `semaines` : heures de runs des agents en semaines de 40 h ; `papier` : lignes ajoutées imprimées à 50 par feuille de 0,1 mm), `debut`, `outils`, `minuit`, `seance`, `statut`, `espace`, `modele`, `top-modeles`. Il faut Playwright (`pip install playwright && playwright install chromium`). Envoie les images à la personne avec la page. Dans la story, « Partager la story » ouvre le poster correspondant.
+`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/render_share.py wrapped.html images/` exporte jusqu'à 15 posters PNG en 1080×1920, sur le modèle des images que les Wrapped de fin d'année génèrent quand on appuie sur « Partager » (et non des captures de la story) : une seule couleur de texte par image, titre qui tutoie la personne, comme le reste du Wrapped, et une petite phrase complice quand elle a du sens (selon le palier de tokens, l'heure préférée, l'outil n° 1…) (« Tes tokens de l'année », « Ton heure préférée », « Tes outils préférés »), fond granuleux avec une tache thermique organique, gros chiffre avec halo, pastille ronde à l'initiale de la personne et « CLAUDE WRAPPED 2026 » en pied de page. Images : `recap` (objets chromés, top projets et top modèles, tokens, statut), `favoris` (projet, modèle, agent et outil préférés), `tokens`, quatre équivalents rigolos (`anneaux` : séance record en « fois le Seigneur des anneaux en version longue », trilogie comptée 12 h 06 ; `livres` : tokens écrits en « fois Les Misérables » à 750 000 tokens l'exemplaire ; `semaines` : heures de runs des agents en semaines de 40 h ; `papier` : lignes ajoutées imprimées à 50 par feuille de 0,1 mm), `debut`, `outils`, `minuit`, `seance`, `statut`, `espace`, `modele`, `top-modeles`. Il faut Playwright (`pip install playwright && playwright install chromium`). Envoie les images à la personne avec la page. Dans la story, « Partager la story » ouvre le poster correspondant.
 
 La page affiche un poster seul si on ajoute `#share-<id>` à son adresse (par exemple `#share-recap`).
 
-`python3 scripts/render_reel.py wrapped.html wrapped-story.mp4` filme une vidéo verticale 1080×1920 à 30 images/s d'environ 55 s (une story Instagram dure 60 s au plus), avec les cartes les plus parlantes, dans un ordre qui raconte l'année (combien, comment, quand, qui) : intro, première conversation ; « riche en tokens », compteur, plus gros jour, « fois Les Misérables » ; sessions, prompts, actions par prompt, heures de travail des agents, séance record ; question puis heure préférée, commits et pile de papier, série ; statut, espace de dev ; « 2026 ». Pas de récap ni de cartes sur les modèles. Les cartes durent 3 s (2 s pour les accroches d'une ligne, plus pour la date qui défile et le compteur). Elle est filmée d'une traite, avec une barre segmentée en haut (un segment par carte, tous de même largeur, chacun se remplit à la vitesse de sa carte), et deux sortes de transitions : entre deux chapitres, toute la carte glisse par-dessus la précédente comme quand on passe à la story suivante ; dans une même séquence (annonce puis chiffre, question puis réponse, sessions puis prompts puis actions…), le fond reste en place et seul le texte change, en zoom, vers le haut, en flou ou en glissement latéral. La page fait les mêmes transitions quand on avance d'une carte. La page tourne sur une horloge virtuelle et chaque image n'est capturée qu'une fois dessinée, donc l'animation est fluide même sur une machine lente (compte quelques minutes). Pas de son : la personne ajoute une musique dans Instagram. Pour changer les cartes ou leur durée, passe `id:secondes,id:secondes` en troisième argument.
+`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/render_reel.py wrapped.html wrapped-story.mp4` filme une vidéo verticale 1080×1920 à 30 images/s d'environ 55 s (une story Instagram dure 60 s au plus), avec les cartes les plus parlantes, dans un ordre qui raconte l'année (combien, comment, quand, qui) : intro, première conversation ; « riche en tokens », compteur, plus gros jour, « fois Les Misérables » ; sessions, prompts, actions par prompt, heures de travail des agents, séance record ; question puis heure préférée, commits et pile de papier, série ; statut, espace de dev ; « 2026 ». Pas de récap ni de cartes sur les modèles. Les cartes durent 3 s (2 s pour les accroches d'une ligne, plus pour la date qui défile et le compteur). Elle est filmée d'une traite, avec une barre segmentée en haut (un segment par carte, tous de même largeur, chacun se remplit à la vitesse de sa carte), et deux sortes de transitions : entre deux chapitres, toute la carte glisse par-dessus la précédente comme quand on passe à la story suivante ; dans une même séquence (annonce puis chiffre, question puis réponse, sessions puis prompts puis actions…), le fond reste en place et seul le texte change, en zoom, vers le haut, en flou ou en glissement latéral. La page fait les mêmes transitions quand on avance d'une carte. La page tourne sur une horloge virtuelle et chaque image n'est capturée qu'une fois dessinée, donc l'animation est fluide même sur une machine lente (compte quelques minutes). Pas de son : la personne ajoute une musique dans Instagram. Pour changer les cartes ou leur durée, passe `id:secondes,id:secondes` en troisième argument.
 
 La vidéo garde le contenu dans la zone qu'Instagram ne recouvre pas (ni l'en-tête du haut, ni la barre de réponse du bas).
 
