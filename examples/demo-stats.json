@@ -8,8 +8,8 @@
   "lines_added": 214300,
   "lines_deleted": 61200,
   "first": {
-   "date": "12 févr.",
-   "time": "9 h 41",
+   "date": "Feb 12",
+   "time": "9:41",
    "repo": "Orbit"
   },
   "hours": [
@@ -41,21 +41,21 @@
   "peak_hour": 22,
   "night": 137,
   "latest": {
-   "date": "3 juil.",
-   "time": "4 h 12",
+   "date": "Jul 3",
+   "time": "4:12",
    "repo": "Pixelbox"
   },
-  "weekday": "mardi",
+  "weekday": "Tuesday",
   "streak": {
    "longest": 21,
-   "from": "2 nov.",
-   "to": "22 nov.",
+   "from": "Nov 2",
+   "to": "Nov 22",
    "current": 9
   },
   "busiest": {
    "count": 37,
    "dates": [
-    "14 mai"
+    "May 14"
    ]
   },
   "types": {
@@ -68,34 +68,34 @@
    "ci": 6
   },
   "persona": {
-   "title": "Le gardien des tests",
-   "text": "140 commits de tests. Rien ne passe sans filet."
+   "title": "The test keeper",
+   "text": "140 test commits. Nothing ships without a safety net."
   },
   "projects": [
    {
     "name": "Orbit",
     "commits": 310,
-    "desc": "Planificateur de trajets"
+    "desc": "Trip planner"
    },
    {
     "name": "Pixelbox",
     "commits": 160,
-    "desc": "Ton tri photo automatique"
+    "desc": "Your automatic photo sorter"
    },
    {
     "name": "Forge",
     "commits": 120,
-    "desc": "Ta boîte à outils de dev"
+    "desc": "Your dev toolbox"
    },
    {
     "name": "oracle",
     "commits": 70,
-    "desc": "Ton assistant perso"
+    "desc": "Your personal assistant"
    },
    {
     "name": "homelab",
     "commits": 40,
-    "desc": "Ton serveur maison"
+    "desc": "Your home server"
    },
    {
     "name": "dotfiles",
@@ -122,23 +122,23 @@
    "commits": 300,
    "months": [
     [
-     "Août",
+     "Aug",
      20
     ],
     [
-     "Sept.",
+     "Sep",
      60
     ],
     [
-     "Oct.",
+     "Oct",
      90
     ],
     [
-     "Nov.",
+     "Nov",
      95
     ],
     [
-     "Déc.",
+     "Dec",
      35
     ]
    ],
@@ -285,37 +285,37 @@
  },
  "t3": {
   "start_iso": "2026-08-20",
-  "start": "20 août",
-  "end": "3 déc.",
-  "since": "20 août",
+  "start": "Aug 20",
+  "end": "Dec 3",
+  "since": "Aug 20",
   "threads": 212,
   "projects": 9,
   "prompts": 2650,
   "runs": 2310,
   "run_hours": 164.5,
   "longest_run": {
-   "time": "2 h 37",
-   "date": "12 nov."
+   "time": "2h 37m",
+   "date": "Nov 12"
   },
   "tools": [
    {
-    "name": "Commandes",
+    "name": "Commands",
     "calls": 21400
    },
    {
-    "name": "Recherches web",
+    "name": "Web searches",
     "calls": 5200
    },
    {
-    "name": "Modifications de fichiers",
+    "name": "File edits",
     "calls": 4100
    },
    {
-    "name": "Outils MCP",
+    "name": "MCP tools",
     "calls": 2300
    },
    {
-    "name": "Sous-agents",
+    "name": "Subagents",
     "calls": 610
    }
   ],
@@ -328,11 +328,11 @@
   "pull_requests": 41,
   "longest_thread": {
    "items": 1900,
-   "date": "9 nov."
+   "date": "Nov 9"
   },
   "work_streak": {
-   "time": "14 h 22",
-   "date": "9 nov."
+   "time": "14h 22m",
+   "date": "Nov 9"
   },
   "prompt_hours": [
    156,
@@ -361,9 +361,9 @@
    155
   ],
   "peak_prompt_hour": 22,
-  "weekday": "mardi",
+  "weekday": "Tuesday",
   "busiest": {
-   "date": "9 nov.",
+   "date": "Nov 9",
    "prompts": 140
   }
  },
@@ -371,11 +371,11 @@
   "total_tokens": 5120440918,
   "output_tokens": 31200000,
   "cache_share": 0.955,
-  "start": "20 août",
-  "end": "3 déc.",
+  "start": "Aug 20",
+  "end": "Dec 3",
   "days": 90,
   "biggest": {
-   "date": "14 nov.",
+   "date": "Nov 14",
    "tokens": 323589097
   },
   "daily": [
@@ -513,32 +513,62 @@
   "books": 41.6,
   "cost_usd": 3100,
   "sessions": 635,
-  "source": "T3 Code et ccusage",
+  "source": "T3 Code + ccusage",
   "cache_savings_usd": 21000
  },
  "estimate": {
-  "label": "4 déc. 2025 → 3 déc. 2026",
+  "mode": "extrapolated",
+  "label": "2025-12-04 → 2026-12-03",
+  "start": "2025-12-04",
+  "end": "2026-12-03",
+  "measured_start": "2026-08-20",
+  "measured_end": "2026-12-03",
+  "measured_tokens": 5120440918,
+  "coverage": 0.29,
   "total_tokens": 8480000000,
-  "high_tokens": 12000000000,
+  "low_tokens": 6800220459,
+  "high_tokens": 10159779541,
+  "confidence": {
+   "score": 64,
+   "level": "medium",
+   "label": "medium",
+   "reasons": [
+    "29 % of the window measured (106 days)",
+    "259 days on pro, limit hit: rate x 0.2 (quota ratio)"
+   ]
+  },
   "parts": [
    {
-    "label": "Abonnement (est.)",
-    "period": "4 déc. → 19 août",
-    "tokens": 3359559082,
-    "measured": false
-   },
-   {
-    "label": "Mesuré",
-    "period": "20 août → 3 déc.",
+    "label": "Measured",
+    "period": "2026-08-20 → 2026-12-03",
     "tokens": 5120440918,
     "measured": true
+   },
+   {
+    "label": "pro (limit_confirmed)",
+    "period": "2025-12-04 → 2026-08-19",
+    "tokens": 3359559082,
+    "measured": false
    }
   ],
-  "value_usd": 4800,
-  "note": "Exemple de note sur la méthode d'estimation."
+  "note": "Measured days kept as is; other months estimated from the declared plans."
  },
  "first_chat": {
-  "date": "8 janv.",
-  "title": "Écrire un script de sauvegarde"
+  "date": "Jan 8",
+  "title": "Write a backup script",
+  "iso": "2026-01-08"
+ },
+ "lang": "en",
+ "chat": {
+  "conversations": 214,
+  "messages": 1630,
+  "busiest_month": {
+   "month": "2026-03",
+   "messages": 240
+  },
+  "busiest_day": {
+   "date": "Mar 18",
+   "messages": 58
+  }
  }
 }
